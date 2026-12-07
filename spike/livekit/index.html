@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><title>LiveKit spike</title>
+<style>
+body{font:15px system-ui;margin:20px;background:#f2f3f8;color:#1d2252}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+input,button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #bbc}
+button{background:#3b4a9a;color:#fff;border:0;cursor:pointer} button.g{background:#fff;color:#3b4a9a;border:1px solid #3b4a9a}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tile{position:relative;aspect-ratio:4/3;background:#1d2252;border-radius:12px;overflow:hidden}
+.tile video{width:100%;height:100%;object-fit:cover}
+.tile .nm{position:absolute;left:8px;bottom:8px;background:#0008;color:#fff;padding:2px 8px;border-radius:6px;font-size:13px}
+.tile.speak{outline:3px solid #f5c400}
+#log{font:12px monospace;color:#556;margin-top:12px;white-space:pre-wrap}
+</style>
+<h3>iN-Clue video spike</h3>
+<div class="bar">
+  <input id="name" placeholder="Your name">
+  <button id="join">Join main room</button>
+  <button id="duo" class="g" disabled>Go to duo room</button>
+  <button id="back" class="g" disabled>Back to main</button>
+  <button id="mic" class="g" disabled>Mic</button><button id="cam" class="g" disabled>Camera</button>
+  <button id="leave" class="g" disabled>Leave</button>
+</div>
+<div>Room: <b id="where">-</b></div>
+<div id="grid"></div><div id="log"></div>
+<script type="module">
+import { Room, RoomEvent, Track } from "/lk.mjs";
+const $ = s => document.querySelector(s);
+const log = m => { $("#log").textContent = new Date().toLocaleTimeString() + " " + m + "\n" + $("#log").textContent; };
+const id = "u" + Math.random().toString(36).slice(2, 8);
+let room = null, current = null;
+
+// Duo room name: both people of a pair must compute the same name. Spike: derived from a shared number the testers type.
+const duoName = () => "duo-" + (prompt("Duo number (both partners enter the same, e.g. 1)", "1") || "1").replace(/\W/g, "");
+
+function tile(p) {
+  let el = document.getElementById("t-" + p.identity);
+  if (!el) { el = document.createElement("div"); el.className = "tile"; el.id = "t-" + p.identity; el.innerHTML = `<span class="nm"></span>`; $("#grid").appendChild(el); }
+  el.querySelector(".nm").textContent = (p.name || p.identity) + (p.isLocal ? " (you)" : "");
+  const pub = p.getTrackPublication(Track.Source.Camera);
+  const v = el.querySelector("video");
+  if (pub?.track && !pub.isMuted) { const vid = v || Object.assign(document.createElement("video"), { autoplay: true, playsInline: true, muted: p.isLocal }); if (!v) el.prepend(vid); pub.track.attach(vid); }
+  else if (v) { v.remove(); }
+  el.classList.toggle("speak", p.isSpeaking);
+}
+const refresh = () => { if (!room) return; const all = [room.localParticipant, ...room.remoteParticipants.values()]; const keep = new Set(all.map(p => "t-" + p.identity)); document.querySelectorAll(".tile").forEach(t => { if (!keep.has(t.id)) t.remove(); }); all.forEach(tile); };
+
+async function enter(name) {
+  const r = await (await fetch(`/token?room=${name}&identity=${id}&name=${encodeURIComponent($("#name").value || id)}`)).json();
+  room = new Room({ adaptiveStream: true, dynacast: true });
+  for (const ev of [RoomEvent.ParticipantConnected, RoomEvent.ParticipantDisconnected, RoomEvent.TrackSubscribed, RoomEvent.TrackUnsubscribed, RoomEvent.TrackMuted, RoomEvent.TrackUnmuted, RoomEvent.LocalTrackPublished, RoomEvent.ActiveSpeakersChanged]) room.on(ev, refresh);
+  room.on(RoomEvent.Disconnected, () => log("disconnected from " + name));
+  await room.connect(r.url, r.token);
+  try { await room.localParticipant.setMicrophoneEnabled(true); } catch (e) { log("mic unavailable: " + e.message); }
+  try { await room.localParticipant.setCameraEnabled(true); } catch (e) { log("camera unavailable (in use by another app or browser?): " + e.message); }
+  current = name; $("#where").textContent = name; refresh(); log("joined " + name + " with " + room.remoteParticipants.size + " others");
+  const main = name === "main";
+  $("#duo").disabled = !main; $("#back").disabled = main; ["#mic", "#cam", "#leave"].forEach(s => $(s).disabled = false); $("#join").disabled = true;
+}
+async function leave() { if (room) { await room.disconnect(); room = null; } document.querySelectorAll(".tile").forEach(t => t.remove()); }
+$("#join").onclick = () => enter("main").catch(e => log("ERR " + e.message));
+$("#duo").onclick = async () => { await leave(); await enter(duoName()).catch(e => log("ERR " + e.message)); };
+$("#back").onclick = async () => { await leave(); await enter("main").catch(e => log("ERR " + e.message)); };
+$("#mic").onclick = () => room.localParticipant.setMicrophoneEnabled(!room.localParticipant.isMicrophoneEnabled);
+$("#cam").onclick = async () => { try { await room.localParticipant.setCameraEnabled(!room.localParticipant.isCameraEnabled); } catch (e) { log("camera: " + e.message); } refresh(); };
+$("#leave").onclick = async () => { await leave(); $("#where").textContent = "-"; $("#join").disabled = false; ["#duo", "#back", "#mic", "#cam", "#leave"].forEach(s => $(s).disabled = true); };
+</script>

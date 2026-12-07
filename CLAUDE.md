@@ -1,0 +1,67 @@
+# iN-Clue Digital Kick-off
+
+Port of a single-file HTML prototype ("prototype 8", EN for EU package) of the iN-Clue Kick-off session into a real product.
+
+## Goal and order of work
+1. **Phase 1**: React port, all content hardcoded, simulated participants (this repo, now).
+2. **Phase 1b** (parallel, 1 day): video provider spike (RealtimeKit vs LiveKit vs Daily).
+3. **Phase 2**: real video tiles + duo breakouts behind `VideoAdapter`. The client wants this demo first.
+4. **Phase 3**: Odoo 18 addon `inclue_kickoff_digital` behind `SessionApi`.
+
+## Stack decisions
+- Vite + React + TypeScript (not Next.js). One step engine rendered by step `kind`, not a page per chapter.
+- Reuse the prototype CSS as one global file first; CSS Modules later. MUI only later for admin/console inside existing MUI dashboards.
+- Two seams, mocked now: `SessionApi` (mock -> Odoo) and `VideoAdapter` (simulated -> provider).
+- Provider adapter keeps LiveKit as fallback; build demo on Cloudflare RealtimeKit first.
+- No recording by default. Identity-card picks stay client-side in `MY` and are never sent to a server (the "dissolve my choices" step promises this). Only tallies may be stored.
+
+## Prototype architecture (what is being ported)
+- `STEPS`: flat array of ~45 steps `{id, ch, kind, say, f, img, texts, ...}`. Chapters: L (welcome), 1-6, C (closure).
+- `SH`: shared session state (step index `i`, phase flags, sub-state `round`, `duo`, `poll`, `com`, `gal`, `ifr`). Mutated via `setSH(fn)`, bumps `seq`.
+- `goStep(i)`: resets and initialises per-step sub-state.
+- `MY`: participant private data (`cond`, `ident`, `votes`, `thumb`, `pick`, per-step flags `f`).
+- `ownerLogic()`: timer-driven reducer that auto-advances phases. Moves server-side later; today it runs in the host's browser.
+- `participant()` / `facilitator()`: pure renderers switched on `kind`.
+- `fakeDone(id,key,lo,hi,base)`: seeded simulated colleague progress. Goes away with real participants.
+- Live-test sync used `ROOM.presence` (host publishes `SH`, everyone publishes `MY`). Replaced by `SessionApi` + `VideoAdapter` data channel.
+- Timers: real time or 10x speed toggle. Console + screen / Participant screen view toggle.
+
+## Step kinds
+- Card/text: welcome, card, takeaway, brieftext, back, follow, gift
+- Gates: survey, noscreens, row, torow, card with ready/commit
+- Row: lineup, greet
+- Conditions: choose3, round
+- Duo rooms: duo3, common (same, then diff), ifduo
+- Identity: swipe, sort, gallery, missing, post
+- Polls/closure: poll, thumbs, reflect, end
+
+## Content
+`DATA`: 51 scenario cards F01-F51 (roles: lobby, chapter_opening, instruction, line_up, take_away, prompt, question_recto, question, poll_questions, closure; `shown_to_participants:false` = facilitator-only), 9 conversation cards C1-C9, 69 identity cards I01-I69 (colours red/yellow/green), 6 gift lines G1-G6. `IMG`: base64 webp artwork. `GIFTPDF`: base64 PDF. Extracted by `scripts/extract.mjs` into `src/content` and `src/assets`.
+
+## Odoo conventions (Phase 3, from the iN-Clue addons CLAUDE.md)
+Odoo 18; repos `inclue_consolidated_approach` (models/views/email/crons) and `inclue_api` (REST controllers only); branch `odoo18-migration`, feature branches `OIJ-<short-description>`. Template pattern: `gender_walk` module (portal users never internal, `auth='public'` + own role check, `invite_code` then bearer token for participants, translate=True with EN/FR-BE/NL-BE .po, audit logger, HttpCase tests with `--workers=0`). Journey kick-off = `event.event` with `session_type='kickoff'` (scope by `parent_kickoff_id`, not `cohort`). Secrets in system parameters.
+
+## Decisions
+- Digital vs physical is **either/or** per kick-off (digital is used whenever the physical cards are not).
+
+## TODO (deferred)
+- Odoo: add `delivery_mode` (physical/digital) to the kick-off `event.event`, plus a one-to-one `kickoff.digital.session` (join code, state, tallies). Skipped for now; verify against the real `event.event` extension first.
+- Open: which repo the "Survey Fetcher" manifest belongs to (possibly `inclue_api`).
+- Risk: `ownerLogic` depends on the host browser staying open; needs server-side or video-provider-side authority eventually.
+- Video spike checklist: custom tile grid, duo breakout + return, hand-raise broadcast, token from an Odoo controller, steps advancing without the facilitator's browser, breakouts without host client, EU data residency.
+
+## Port status
+- Stage 1 (done): prototype script lifted into `app/src/legacy/prototype.ts` (`@ts-nocheck`), mounted by React `App.tsx` with the original DOM skeleton; content in `src/content/data.json`, card images as real files in `src/assets/cards`. Start screen verified in headless Chrome.
+- Stage 2 (done, partly): engine extracted to `src/engine/` — `state.ts` (shared `G` container, people, clock, fakes, selectors, `hooks.publish`), `steps.ts` (STEPS, SAY, LINEUPS, CHNAME, TONE), `logic.ts` (goStep, onStepChanged, ownerLogic, pick/vote/swipe helpers, rowOrder). Legacy reads/writes state as `G.SH`, `G.MY`, etc. Engine files are still `@ts-nocheck`; still to do: real types for `G`/sub-states and a subscribable store replacing the render-polling loop. `scripts/smoke.mjs` walks all 43 steps in solo mode with 0 page errors.
+- Stage 3: migrate renderers to React components kind by kind under `src/steps`, deleting the matching code from legacy; remove `@ts-nocheck` when empty.
+- Reference copies: `proto/prototype.html` (original), `proto/logic.js` (script without base64).
+
+- Types (done): `src/engine/types.ts` defines Step, SessionState (SH and sub-states), MyState, Person, card types and `GState` (typed `G`). `steps.ts` is type-checked; `state.ts`/`logic.ts`/legacy remain `@ts-nocheck` until migrated. Next: store + React shell, then card/takeaway components.
+
+- Store + shell (done): `engine/store.ts` (notify/useStore, `ui.VIEW`), `engine/session.ts` (startSession), `engine/actions.ts` (facilitator actions, readiness gates). React owns the page: `App.tsx`, `shell/Chrome.tsx` (TopBar, JourneyNav, StepBar), `shell/StartScreen.tsx`. Legacy now only fills `<main id="main">` via innerHTML and calls `notify()` after each render. The claude.ai live-room sync was removed; host/guest modes are disabled until SessionApi/VideoAdapter exist. Gift/one-pager downloads use a normal browser download.
+- Next: migrate card/takeaway screens (and the rest) to React under `src/steps`; when a kind is React-rendered, `App.tsx` renders it instead of `<main id="main">`.
+- Card screens (done): `src/steps/Participant.tsx` renders welcome, noscreens, card, brieftext, takeaway, back, follow, gift (`MIGRATED` set); shared pieces in `src/steps/parts.tsx`; images in `src/content/images.ts`. `App.tsx` renders `<main key="react">` for migrated kinds and `<main key="legacy"><div id="lg"/></main>` otherwise (keys are required: same-type divs otherwise leak legacy DOM). Legacy only fills `#con` (facilitator console) for migrated kinds; a layout effect re-runs legacy `render()` after a structure switch. Known gap: the FLIP "glide" of faces is skipped when moving between a React screen and a legacy one.
+- Gotcha: `scripts/smoke.mjs` takes screenshots 1.2 s after entering the step named by `SHOTS=L.1,C.3` (name is the step *before* the click).
+- Video spike (LiveKit): `spike/livekit/` (token server + test page). `cp .env.example .env`, fill LIVEKIT_URL/KEY/SECRET, `npm i`, `node --env-file=.env server.mjs`, open http://localhost:3000 in two browsers/devices. Main room = `main`; a duo breakout is a separate LiveKit room (`duo-<n>`) joined after leaving `main`. Token endpoint verified locally; real connection not testable from the sandbox. Never commit `.env`; the API secret stays server-side.
+- Video (done, main room): `app/src/video/` = `VideoAdapter` interface (types.ts), `LiveKitAdapter`, `video` singleton + `startVideo/stopVideo`. `Face` in `steps/parts.tsx` shows a `<video>` when the participant has a camera: I am my local tile; the Nth other person in the room takes over the Nth simulated colleague (real+simulated mix for demos). Token endpoint is a Vite middleware (`vite.config.ts`, dev + preview), reads `app/.env` (`LIVEKIT_URL/API_KEY/API_SECRET`, see `.env.example`); only rooms `main` and `duo-N` allowed; unauthenticated, so demo only: the Odoo side must issue tokens after checking the participant. Start screen has "Use my camera and microphone". NOT yet: duo breakout rooms (needs duo screens migrated), host/guest roles, facilitator as real video, SessionApi (shared step state between real people: today each browser runs its own session).
+- Live test (done, two real people): `engine/sync.ts` sends host state (`G.SH`) and each person's participant state (`G.MY`) over the video room's data channel (topic `kickoff`, via `VideoAdapter.sendData/onData`); guest follows the host, `G.skew` aligns timers. Start screen: "I lead"/"I join" + optional session code (room `main-<code>`; token endpoint allows `main|duo-N` with optional `-code`). Offline/test: `?video=mock` uses `MockAdapter` (BroadcastChannel across tabs); `node scripts/live.mjs` runs a two-tab host/guest test (needs `vite preview` on 4173). DECISION NEEDED: `G.MY.ident` (identity picks) is sent to the partner's browser (needed for chapter 4 "common cards"); relayed by LiveKit, not stored. Host-browser authority risk unchanged. Not done: duo breakout rooms (duo screens still legacy), real facilitator tile for solo mode.

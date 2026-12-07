@@ -1,0 +1,16 @@
+{
+  "name": "livekit",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "livekit-client": "^2.25.0",
+    "livekit-server-sdk": "^2.20.1"
+  }
+}

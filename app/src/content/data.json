@@ -1,0 +1,1243 @@
+{
+  "scenario_cards": [
+    {
+      "id": "F01",
+      "deck_page": 1,
+      "step": "L.1",
+      "chapter": "Lobby",
+      "role": "lobby",
+      "shown_to_participants": true,
+      "artwork": "f-chapter",
+      "text": "CONVERSATION CARDS LEVEL 1 Please scan the code, answer the 6 questions and let’s kick off the iN-Clue Journey."
+    },
+    {
+      "id": "F02",
+      "deck_page": 2,
+      "step": "1.1",
+      "chapter": "1",
+      "role": "chapter_opening",
+      "shown_to_participants": true,
+      "artwork": "f-chapter",
+      "text": "Explore who is here, Let’s see with whom we are in the room."
+    },
+    {
+      "id": "F03",
+      "deck_page": 4,
+      "step": "1.2",
+      "chapter": "1",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Please stand up and go stand in a row. (Only move on to the next card when everyone stands in a row)."
+    },
+    {
+      "id": "F04",
+      "deck_page": 6,
+      "step": "1.3",
+      "chapter": "1",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Look at who is standing on your left side and who is on your right side. Greet each other in your own way."
+    },
+    {
+      "id": "F05",
+      "deck_page": 8,
+      "step": "1.4",
+      "chapter": "1",
+      "role": "line_up",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Without talking, go stand from youngest to oldest. Only once you think you’ve done it; you can talk with each other to check."
+    },
+    {
+      "id": "F06",
+      "deck_page": 10,
+      "step": "1.5",
+      "chapter": "1",
+      "role": "line_up",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Without talking, line up in order from shortest to tallest. Check the result and move to the next card."
+    },
+    {
+      "id": "F07",
+      "deck_page": 12,
+      "step": "1.6",
+      "chapter": "1",
+      "role": "line_up",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Without speaking, stand in a line from the smallest to the largest shoe size. Check the result and move to the next card."
+    },
+    {
+      "id": "F08",
+      "deck_page": 14,
+      "step": "1.7",
+      "chapter": "1",
+      "role": "line_up",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Without talking, rank yourselves from junior in the company to senior. Only once you think you’ve done it; you can talk with each other to check."
+    },
+    {
+      "id": "F09",
+      "deck_page": 16,
+      "step": "1.8",
+      "chapter": "1",
+      "role": "line_up",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Stand in order from most quiet person, introverted and reserved to most extroverted, expressive, verbally strong. Only once you think you’ve done it; you can talk with each other to check."
+    },
+    {
+      "id": "F10",
+      "deck_page": 18,
+      "step": "1.9",
+      "chapter": "1",
+      "role": "take_away",
+      "shown_to_participants": true,
+      "artwork": "f-takeaway",
+      "text": "We are used to thinking of the world in simplifications. We often divide things into good or bad—this is called binary thinking. Binary thinking helps us make sense of the world. It places us into preferred groups, and that can feel reassuring. But in the process, we may exclude others in ways that are hurtful, damaging, and isolating. At our company, we thrive because each person is seen and valued."
+    },
+    {
+      "id": "F11",
+      "deck_page": 19,
+      "step": "2.1",
+      "chapter": "2",
+      "role": "chapter_opening",
+      "shown_to_participants": true,
+      "artwork": "f-chapter",
+      "text": "Conversation Conditions"
+    },
+    {
+      "id": "F12",
+      "deck_page": 20,
+      "step": "2.1",
+      "chapter": "2",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "We will explore what we need to have a good conversation."
+    },
+    {
+      "id": "F13",
+      "deck_page": 21,
+      "step": "2.2",
+      "chapter": "2",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "You can now take all the nine cards between the number 1 and number 2. Only choose 3 cards of them that gives an answer to the following statement:"
+    },
+    {
+      "id": "F14",
+      "deck_page": 22,
+      "step": "2.3",
+      "chapter": "2",
+      "role": "prompt",
+      "shown_to_participants": true,
+      "artwork": "f-chapter",
+      "text": "In a conversation with someone, I like it when..."
+    },
+    {
+      "id": "F15",
+      "deck_page": 43,
+      "step": "2.4",
+      "chapter": "2",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "One person start to read their 3 conversation conditions. If you have the same, please raise your hand so we see."
+    },
+    {
+      "id": "F16",
+      "deck_page": 44,
+      "step": "2.5",
+      "chapter": "2",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Can we agree on respecting each other's conditions for a good conversation? We will take these 3 cards with us for our next conversation."
+    },
+    {
+      "id": "F17",
+      "deck_page": 46,
+      "step": "2.6",
+      "chapter": "2",
+      "role": "take_away",
+      "shown_to_participants": true,
+      "artwork": "f-takeaway",
+      "text": "When I work with others - especially those who are different from me - it’s important to have a clear agreement on how we will work together. This creates a sense of safety for everyone in the group. It also makes us all responsible for holding each other accountable to those agreements - like safety measures. We commit to respect and care for one another."
+    },
+    {
+      "id": "F18",
+      "deck_page": 47,
+      "step": "3.1",
+      "chapter": "3",
+      "role": "chapter_opening",
+      "shown_to_participants": true,
+      "artwork": "f-chapter",
+      "text": "Connecting"
+    },
+    {
+      "id": "F19",
+      "deck_page": 48,
+      "step": "3.1",
+      "chapter": "3",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Let’s take time to really connect with each other. (Share according to your own comfort level.)"
+    },
+    {
+      "id": "F20",
+      "deck_page": 49,
+      "step": "3.2",
+      "chapter": "3",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "I will make duos. Stand up and find a place where you have some privacy and take your 3 conversation condition cards with you. Check with each other if you will respect each other’s conversation conditions."
+    },
+    {
+      "id": "F21",
+      "deck_page": 50,
+      "step": "3.3",
+      "chapter": "3",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Have a conversation with each other using the questions I will read after this. You will have 3 minutes for each question, so share the time equally. I will let you know when you are in the middle. Share at your own comfort level."
+    },
+    {
+      "id": "F22",
+      "deck_page": 51,
+      "step": "3.4",
+      "chapter": "3",
+      "role": "question_recto",
+      "shown_to_participants": true,
+      "artwork": "f-chapter",
+      "text": "Question 1"
+    },
+    {
+      "id": "F23",
+      "deck_page": 52,
+      "step": "3.4",
+      "chapter": "3",
+      "role": "question",
+      "shown_to_participants": true,
+      "artwork": "f-chapter",
+      "text": "Where were you born and share about your family situation and family background."
+    },
+    {
+      "id": "F24",
+      "deck_page": 53,
+      "step": "3.5",
+      "chapter": "3",
+      "role": "question_recto",
+      "shown_to_participants": true,
+      "artwork": "f-chapter",
+      "text": "Question 2"
+    },
+    {
+      "id": "F25",
+      "deck_page": 54,
+      "step": "3.5",
+      "chapter": "3",
+      "role": "question",
+      "shown_to_participants": true,
+      "artwork": "f-chapter",
+      "text": "Share one or two moments of your life that made a difference or shaped you."
+    },
+    {
+      "id": "F26",
+      "deck_page": 55,
+      "step": "3.6",
+      "chapter": "3",
+      "role": "question_recto",
+      "shown_to_participants": true,
+      "artwork": "f-chapter",
+      "text": "Question 3"
+    },
+    {
+      "id": "F27",
+      "deck_page": 56,
+      "step": "3.6",
+      "chapter": "3",
+      "role": "question",
+      "shown_to_participants": true,
+      "artwork": "f-chapter",
+      "text": "What is happening in your life and/or work right now?"
+    },
+    {
+      "id": "F28",
+      "deck_page": 57,
+      "step": "3.7",
+      "chapter": "3",
+      "role": "poll_questions",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Did you like this? Did you learn something new?"
+    },
+    {
+      "id": "F29",
+      "deck_page": 58,
+      "step": "3.7",
+      "chapter": "3",
+      "role": "poll_questions",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Did you have something in common? Did you notice any differences?"
+    },
+    {
+      "id": "F30",
+      "deck_page": 60,
+      "step": "3.8",
+      "chapter": "3",
+      "role": "take_away",
+      "shown_to_participants": true,
+      "artwork": "f-takeaway",
+      "text": "Sometimes we must take the time to listen to each other. When we know each other’s stories, it is easier to understand and welcome differences. Taking time is precious, it shows you value the other."
+    },
+    {
+      "id": "F31",
+      "deck_page": 62,
+      "step": "4.1",
+      "chapter": "4",
+      "role": "chapter_opening",
+      "shown_to_participants": true,
+      "artwork": "f-chapter",
+      "text": "Let’s explore our different layers of identities."
+    },
+    {
+      "id": "F32",
+      "deck_page": 63,
+      "step": "4.1",
+      "chapter": "4",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "We are not just one thing - not a single trait or name. Many different aspects make us who we are. These aspects influence how we are seen and perceived— and also how we see and experience the world. Our identity is layered. We carry different kinds of identities and connect with different things we identify with."
+    },
+    {
+      "id": "F33",
+      "deck_page": 64,
+      "step": "4.2",
+      "chapter": "4",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Take the rest of your cards. Go through it and take all those that fit with your reality, or that are part of who you are. You can take as many as you want. (Do this at your own level of comfort.)"
+    },
+    {
+      "id": "F34",
+      "deck_page": 203,
+      "step": "4.3",
+      "chapter": "4",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Everyone is ready so we can go to the next card?"
+    },
+    {
+      "id": "F35",
+      "deck_page": 204,
+      "step": "4.4",
+      "chapter": "4",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Organize your chosen cards in front of you by color: First row (closest to you) all yellow color identities Second row above with red color identities Third row above with green color identities"
+    },
+    {
+      "id": "F36",
+      "deck_page": 205,
+      "step": "4.5",
+      "chapter": "4",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Seeing similarities"
+    },
+    {
+      "id": "F37",
+      "deck_page": 206,
+      "step": "4.5",
+      "chapter": "4",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "I will create new duos. Go stand in your duo. You will have 1 minute to find out what you have in common. You will then have another 1 minute to discuss how these common things can have an advantage in your relation with each other."
+    },
+    {
+      "id": "F38",
+      "deck_page": 207,
+      "step": "4.6",
+      "chapter": "4",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "See Differences"
+    },
+    {
+      "id": "F39",
+      "deck_page": 208,
+      "step": "4.6",
+      "chapter": "4",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Stay in your duos. You will have 1 minute to find out what you don’t have in common. You will then have another 1 minute to discuss how these differences can have an advantage in your relation with each other."
+    },
+    {
+      "id": "F40",
+      "deck_page": 210,
+      "step": "4.7",
+      "chapter": "4",
+      "role": "take_away",
+      "shown_to_participants": true,
+      "artwork": "f-takeaway",
+      "text": "We are never just one thing - we carry different kinds of identities. It’s not fair to reduce someone to a single aspect of who they are, just as we wouldn’t want to be reduced to one part of ourselves. What can I do each day to welcome the different aspects of everyone around me?"
+    },
+    {
+      "id": "F41",
+      "deck_page": 211,
+      "step": "5.1",
+      "chapter": "5",
+      "role": "chapter_opening",
+      "shown_to_participants": true,
+      "artwork": "f-chapter",
+      "text": "Explore Differences"
+    },
+    {
+      "id": "F42",
+      "deck_page": 213,
+      "step": "5.2-5.3",
+      "chapter": "5",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Take a walk around the room and check out each other’s cards. I will make new duos. Take your green (or red) cards with you. Find your space. Show them to each other. (Don’t give them)"
+    },
+    {
+      "id": "F43",
+      "deck_page": 214,
+      "step": "5.4",
+      "chapter": "5",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "If there is one card that triggers and/or interest you, ask with sincere curiosity, IF the person wants to share, how that has an impact on them in their daily Life and/or work life"
+    },
+    {
+      "id": "F44",
+      "deck_page": 216,
+      "step": "5.5",
+      "chapter": "5",
+      "role": "take_away",
+      "shown_to_participants": true,
+      "artwork": "f-takeaway",
+      "text": "We all have different layers of identity, some are more accepted or seen as ‘the norm(al)’ in life, while others are harder, less accepted or judged. Every human being would like to be seen and valued for their diverse aspects. As we work together and engage with each other, what can we do to welcome those differences?"
+    },
+    {
+      "id": "F45",
+      "deck_page": 217,
+      "step": "6.1",
+      "chapter": "6",
+      "role": "chapter_opening",
+      "shown_to_participants": true,
+      "artwork": "f-chapter",
+      "text": "Now take a look at the (identity) cards that haven’t been taken, notice that there are certain aspects of identity that are not represented or shown in our team, notice what those are."
+    },
+    {
+      "id": "F46",
+      "deck_page": 218,
+      "step": "6.2",
+      "chapter": "6",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "What can we do to welcome those who have different aspects than the majority today in our team? What kind of attitude is needed, what can you do differently to show appreciation for the other?"
+    },
+    {
+      "id": "F47",
+      "deck_page": 220,
+      "step": "6.3",
+      "chapter": "6",
+      "role": "take_away",
+      "shown_to_participants": true,
+      "artwork": "f-takeaway",
+      "text": "What matters for our company is creating a culture where each of us is seen and valued. You help build that culture every day—you are that culture. When we see and value one another, we feel happier, safer, and more successful."
+    },
+    {
+      "id": "F48",
+      "deck_page": 221,
+      "step": "C.1",
+      "chapter": "Closure",
+      "role": "closure",
+      "shown_to_participants": true,
+      "artwork": "f-chapter",
+      "text": "We have seen and shared with each other. Can we commit that we respect and protect this? We are all responsible for this and hold each other accountable for this. So we only speak about our own cards."
+    },
+    {
+      "id": "F49",
+      "deck_page": 222,
+      "step": "C.2",
+      "chapter": "Closure",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "THANK YOU for your trust, your connection your willingness to be here and to take care of each other. Please put all your cards in good order back in the box. Scan the code and thanks for answering the 6 questions."
+    },
+    {
+      "id": "F50",
+      "deck_page": 224,
+      "step": "C.2",
+      "chapter": "Closure",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "Over the next month, I’ll be visiting your team regularly. We’ll take time to connect and reflect on how we’re doing in creating that kind of environment - and what we can do to make it even stronger, together."
+    },
+    {
+      "id": "F51",
+      "deck_page": 223,
+      "step": "C.3",
+      "chapter": "Closure",
+      "role": "instruction",
+      "shown_to_participants": false,
+      "artwork": null,
+      "text": "This is the beginning of a journey. I invite you to continue this conversation - with respect for each other’s privacy. I’m happy to offer you this gift card, which brings together all the elements we’ve explored for creating a safe and supportive environment."
+    }
+  ],
+  "conversation_cards": [
+    {
+      "id": "C1",
+      "package_order": 1,
+      "colour": "red",
+      "artwork": "cc-red",
+      "text": "People listen to me",
+      "active": true
+    },
+    {
+      "id": "C2",
+      "package_order": 2,
+      "colour": "yellow",
+      "artwork": "cc-yellow",
+      "text": "People hear me",
+      "active": true
+    },
+    {
+      "id": "C3",
+      "package_order": 3,
+      "colour": "green",
+      "artwork": "cc-green",
+      "text": "The person i talk to is quiet",
+      "active": true
+    },
+    {
+      "id": "C4",
+      "package_order": 4,
+      "colour": "yellow",
+      "artwork": "cc-yellow",
+      "text": "If i don’t understand, i can ask questions",
+      "active": true
+    },
+    {
+      "id": "C5",
+      "package_order": 5,
+      "colour": "yellow",
+      "artwork": "cc-yellow",
+      "text": "If i don’t understand, i may stay quiet",
+      "active": true
+    },
+    {
+      "id": "C6",
+      "package_order": 6,
+      "colour": "green",
+      "artwork": "cc-green",
+      "text": "I won’t be judged for my differences or different opinions",
+      "active": true
+    },
+    {
+      "id": "C7",
+      "package_order": 7,
+      "colour": "red",
+      "artwork": "cc-red",
+      "text": "What i say will remain confidential",
+      "active": true
+    },
+    {
+      "id": "C8",
+      "package_order": 8,
+      "colour": "green",
+      "artwork": "cc-green",
+      "text": "I am taken seriously (listened to)",
+      "active": true
+    },
+    {
+      "id": "C9",
+      "package_order": 9,
+      "colour": "red",
+      "artwork": "cc-red",
+      "text": "People don’t make fun of me and laugh after i talked",
+      "active": true
+    }
+  ],
+  "identity_cards": [
+    {
+      "id": "I01",
+      "number": 1,
+      "package_order": 1,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I have a logical way of thinking",
+      "active": true
+    },
+    {
+      "id": "I02",
+      "number": 2,
+      "package_order": 2,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I am not seen as a white person",
+      "active": true
+    },
+    {
+      "id": "I03",
+      "number": 3,
+      "package_order": 3,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I have a non-visible disability",
+      "active": true
+    },
+    {
+      "id": "I04",
+      "number": 4,
+      "package_order": 4,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I have a visible disability",
+      "active": true
+    },
+    {
+      "id": "I05",
+      "number": 5,
+      "package_order": 5,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I have no physical disability",
+      "active": true
+    },
+    {
+      "id": "I06",
+      "number": 6,
+      "package_order": 6,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I celebrate christian holiday events even if i am not christian",
+      "active": true
+    },
+    {
+      "id": "I07",
+      "number": 7,
+      "package_order": 7,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I had (or have) a life-threatening disease",
+      "active": true
+    },
+    {
+      "id": "I08",
+      "number": 8,
+      "package_order": 8,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I am slim and/ or muscular",
+      "active": true
+    },
+    {
+      "id": "I09",
+      "number": 9,
+      "package_order": 9,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I am middle class",
+      "active": true
+    },
+    {
+      "id": "I10",
+      "number": 10,
+      "package_order": 10,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I have regularly moments of anxiety and depression",
+      "active": true
+    },
+    {
+      "id": "I11",
+      "number": 11,
+      "package_order": 11,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I am a man",
+      "active": true
+    },
+    {
+      "id": "I12",
+      "number": 12,
+      "package_order": 12,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I rent a house or apartment",
+      "active": true
+    },
+    {
+      "id": "I13",
+      "number": 13,
+      "package_order": 13,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I am mentally stable",
+      "active": true
+    },
+    {
+      "id": "I14",
+      "number": 14,
+      "package_order": 14,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I am not financially stable",
+      "active": true
+    },
+    {
+      "id": "I15",
+      "number": 15,
+      "package_order": 15,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I have a master’s degree",
+      "active": true
+    },
+    {
+      "id": "I16",
+      "number": 16,
+      "package_order": 16,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I was never married",
+      "active": true
+    },
+    {
+      "id": "I17",
+      "number": 17,
+      "package_order": 17,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I did not finish high school",
+      "active": true
+    },
+    {
+      "id": "I18",
+      "number": 18,
+      "package_order": 18,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I can drive a car and/or I have a car",
+      "active": true
+    },
+    {
+      "id": "I19",
+      "number": 19,
+      "package_order": 19,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I am a widow/widower",
+      "active": true
+    },
+    {
+      "id": "I20",
+      "number": 20,
+      "package_order": 20,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I have been poor",
+      "active": true
+    },
+    {
+      "id": "I21",
+      "number": 21,
+      "package_order": 21,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I am an official citizen",
+      "active": true
+    },
+    {
+      "id": "I22",
+      "number": 22,
+      "package_order": 22,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "My children aren’t doing so well or easy",
+      "active": true
+    },
+    {
+      "id": "I23",
+      "number": 23,
+      "package_order": 23,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I don’t have a university degree",
+      "active": true
+    },
+    {
+      "id": "I24",
+      "number": 24,
+      "package_order": 24,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I have a permanent contract",
+      "active": true
+    },
+    {
+      "id": "I25",
+      "number": 25,
+      "package_order": 25,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I am a non-english speaker and/or find it difficult to express myself in english",
+      "active": true
+    },
+    {
+      "id": "I26",
+      "number": 26,
+      "package_order": 26,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I am a native english speaker",
+      "active": true
+    },
+    {
+      "id": "I27",
+      "number": 27,
+      "package_order": 27,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I am a valid visa holder",
+      "active": true
+    },
+    {
+      "id": "I28",
+      "number": 28,
+      "package_order": 28,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I am divorced",
+      "active": true
+    },
+    {
+      "id": "I29",
+      "number": 29,
+      "package_order": 29,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I am married",
+      "active": true
+    },
+    {
+      "id": "I30",
+      "number": 30,
+      "package_order": 30,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I do manual labor",
+      "active": true
+    },
+    {
+      "id": "I31",
+      "number": 31,
+      "package_order": 31,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I am openly gay or bi",
+      "active": true
+    },
+    {
+      "id": "I32",
+      "number": 32,
+      "package_order": 32,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I can express myself easily",
+      "active": true
+    },
+    {
+      "id": "I33",
+      "number": 33,
+      "package_order": 33,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "English is not my first language",
+      "active": true
+    },
+    {
+      "id": "I34",
+      "number": 34,
+      "package_order": 34,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I have no children",
+      "active": true
+    },
+    {
+      "id": "I35",
+      "number": 35,
+      "package_order": 35,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I have a smartphone and am able to work with it",
+      "active": true
+    },
+    {
+      "id": "I36",
+      "number": 36,
+      "package_order": 36,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I must look for my words - it’s not easy to speak in front of a group",
+      "active": true
+    },
+    {
+      "id": "I37",
+      "number": 37,
+      "package_order": 37,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I am shy or very quiet or have a stutter",
+      "active": true
+    },
+    {
+      "id": "I38",
+      "number": 38,
+      "package_order": 38,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I am heterosexual",
+      "active": true
+    },
+    {
+      "id": "I39",
+      "number": 39,
+      "package_order": 39,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I take care of adopted children",
+      "active": true
+    },
+    {
+      "id": "I40",
+      "number": 40,
+      "package_order": 40,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I am gender non conforming (my appearance or identity does not conform to the societal standard of the sex i was assigned at birth)",
+      "active": true
+    },
+    {
+      "id": "I41",
+      "number": 41,
+      "package_order": 41,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I take care of my biological children",
+      "active": true
+    },
+    {
+      "id": "I42",
+      "number": 42,
+      "package_order": 42,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I don’t feel comfortable with my writing skills",
+      "active": true
+    },
+    {
+      "id": "I43",
+      "number": 43,
+      "package_order": 43,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I am “plus size” or seen like that by the general public",
+      "active": true
+    },
+    {
+      "id": "I44",
+      "number": 44,
+      "package_order": 44,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I am tall",
+      "active": true
+    },
+    {
+      "id": "I45",
+      "number": 45,
+      "package_order": 45,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I have no or almost no access to public transport",
+      "active": true
+    },
+    {
+      "id": "I46",
+      "number": 46,
+      "package_order": 46,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I am right handed",
+      "active": true
+    },
+    {
+      "id": "I47",
+      "number": 47,
+      "package_order": 47,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I have an artistic way of thinking",
+      "active": true
+    },
+    {
+      "id": "I48",
+      "number": 48,
+      "package_order": 48,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I am a woman",
+      "active": true
+    },
+    {
+      "id": "I49",
+      "number": 49,
+      "package_order": 49,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I am neurodivergent and/or on the autism spectrum",
+      "active": true
+    },
+    {
+      "id": "I50",
+      "number": 50,
+      "package_order": 50,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I am seen as a white person",
+      "active": true
+    },
+    {
+      "id": "I51",
+      "number": 51,
+      "package_order": 51,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I think out of the box",
+      "active": true
+    },
+    {
+      "id": "I52",
+      "number": 52,
+      "package_order": 52,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "My parents or grandparents were immigrants",
+      "active": true
+    },
+    {
+      "id": "I53",
+      "number": 53,
+      "package_order": 53,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "My children are doing well",
+      "active": true
+    },
+    {
+      "id": "I54",
+      "number": 54,
+      "package_order": 54,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I do not sport every week",
+      "active": true
+    },
+    {
+      "id": "I55",
+      "number": 55,
+      "package_order": 55,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I am a single parent",
+      "active": true
+    },
+    {
+      "id": "I56",
+      "number": 56,
+      "package_order": 56,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I have or pay my own house",
+      "active": true
+    },
+    {
+      "id": "I57",
+      "number": 57,
+      "package_order": 57,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I am left handed",
+      "active": true
+    },
+    {
+      "id": "I58",
+      "number": 58,
+      "package_order": 58,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I’m not currently partnered",
+      "active": true
+    },
+    {
+      "id": "I59",
+      "number": 59,
+      "package_order": 59,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I’m in good health",
+      "active": true
+    },
+    {
+      "id": "I60",
+      "number": 60,
+      "package_order": 60,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I’m from eastern europe",
+      "active": true
+    },
+    {
+      "id": "I61",
+      "number": 61,
+      "package_order": 61,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I come from a working-class background",
+      "active": true
+    },
+    {
+      "id": "I62",
+      "number": 62,
+      "package_order": 62,
+      "colour": "red",
+      "artwork": "id-red",
+      "text": "I depend most of the time on public transport",
+      "active": true
+    },
+    {
+      "id": "I63",
+      "number": 63,
+      "package_order": 63,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I have an expired visa or am undocumented or am an asylum seeker",
+      "active": true
+    },
+    {
+      "id": "I64",
+      "number": 64,
+      "package_order": 64,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I’m in a good financial position",
+      "active": true
+    },
+    {
+      "id": "I65",
+      "number": 65,
+      "package_order": 65,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I am religious but not christian",
+      "active": true
+    },
+    {
+      "id": "I66",
+      "number": 66,
+      "package_order": 66,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I am a christian",
+      "active": true
+    },
+    {
+      "id": "I67",
+      "number": 67,
+      "package_order": 67,
+      "colour": "yellow",
+      "artwork": "id-yellow",
+      "text": "I use different platforms of ai on a daily basis",
+      "active": true
+    },
+    {
+      "id": "I68",
+      "number": 68,
+      "package_order": 68,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I have a chronic illness",
+      "active": true
+    },
+    {
+      "id": "I69",
+      "number": 69,
+      "package_order": 69,
+      "colour": "green",
+      "artwork": "id-green",
+      "text": "I don’t feel comfortable using ai tools",
+      "active": true
+    }
+  ],
+  "gift_card": [
+    {
+      "id": "G1",
+      "take_away_chapter": 1,
+      "text": "I move beyond good and bad thinking."
+    },
+    {
+      "id": "G2",
+      "take_away_chapter": 2,
+      "text": "I create safety through clear agreements."
+    },
+    {
+      "id": "G3",
+      "take_away_chapter": 3,
+      "text": "I value others by listening."
+    },
+    {
+      "id": "G4",
+      "take_away_chapter": 4,
+      "text": "I respect and embrace uniqueness."
+    },
+    {
+      "id": "G5",
+      "take_away_chapter": 5,
+      "text": "I welcome differences beyond my own."
+    },
+    {
+      "id": "G6",
+      "take_away_chapter": 6,
+      "text": "I make us feel safe and welcome."
+    }
+  ]
+}
