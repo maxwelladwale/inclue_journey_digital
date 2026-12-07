@@ -5,7 +5,7 @@ import { AccessToken } from 'livekit-server-sdk'
 /** Dev/preview-only token endpoint. Reads LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET from .env. The real product serves this from Odoo. */
 function livekitToken(env: Record<string, string>): Plugin {
   const handler = async (req: any, res: any, next: () => void) => {
-    if (!req.url?.startsWith('/token')) return next()
+    if (!req.url?.startsWith('/api/token')) return next()
     const { LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET } = env
     if (!LIVEKIT_URL || !LIVEKIT_API_KEY || !LIVEKIT_API_SECRET) { res.statusCode = 503; res.end('video not configured'); return }
     const u = new URL(req.url, 'http://x')

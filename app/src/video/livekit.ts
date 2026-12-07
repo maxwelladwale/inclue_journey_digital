@@ -1,7 +1,7 @@
 import type { Room as LKRoom, Participant } from "livekit-client";
 import type { VideoAdapter, VideoParticipant } from "./types";
 
-const API = "/token";
+const API = "/api/token";
 
 export class LiveKitAdapter implements VideoAdapter {
   room: string | null = null;
