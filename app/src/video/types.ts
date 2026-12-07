@@ -10,8 +10,13 @@ export interface VideoParticipant {
 
 /** Provider-neutral video layer. Implemented by LiveKit now; the app never imports a provider directly. */
 export interface VideoAdapter {
+  /** The room whose people and video are shown: the breakout if one is active, otherwise the main room. */
   readonly room: string | null;
+  /** The always-connected main room; it carries control messages. */
+  readonly mainRoom: string | null;
   connect(room: string, displayName: string): Promise<void>;
+  /** Join (or leave, with null) a media-only breakout room. Control messages stay in the main room. */
+  setBreakout(room: string | null): Promise<void>;
   disconnect(): Promise<void>;
   participants(): VideoParticipant[];
   /** Attach a participant's camera to a <video>. Returns a detach function. */

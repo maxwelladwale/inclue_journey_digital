@@ -15,7 +15,7 @@ export default function StartScreen() {
   const begin = async (mode: "solo" | "host" | "guest") => {
     setBusy(true);
     if (mode === "solo" && !cam) { startSession("solo", name, size); return; }
-    await startVideo(roomFor("main", code), name.trim() || G.ME.name);
+    await startVideo(roomFor("main", code), name.trim() || G.ME.name, code);
     setBusy(false);
     if (mode !== "solo" && !video.adapter) return; // live test needs video; the error shows below
     startSession(mode, name, size);

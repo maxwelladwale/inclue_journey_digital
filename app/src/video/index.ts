@@ -6,7 +6,8 @@ import type { VideoAdapter, VideoParticipant } from "./types";
 export type { VideoAdapter, VideoParticipant };
 
 /** The active adapter, or null while the session runs on simulated tiles only. */
-export const video: { adapter: VideoAdapter | null; error: string | null } = { adapter: null, error: null };
+export const video: { adapter: VideoAdapter | null; error: string | null; name: string; code: string } = { adapter: null, error: null, name: "", code: "" };
+if (typeof window !== "undefined" && new URLSearchParams(location.search).get("video") === "mock") (window as unknown as { __kv: unknown }).__kv = video;
 
 /** Room name for a session code: "main" alone, or "main-<code>" so several demos can run at once. */
 export const roomFor = (kind: "main" | `duo-${number}`, code: string) => {
@@ -14,7 +15,8 @@ export const roomFor = (kind: "main" | `duo-${number}`, code: string) => {
   return c ? `${kind}-${c}` : kind;
 };
 
-export async function startVideo(room: string, name: string) {
+export async function startVideo(room: string, name: string, code = "") {
+  video.name = name; video.code = code;
   const a: VideoAdapter = new URLSearchParams(location.search).get("video") === "mock" ? new MockAdapter() : new LiveKitAdapter();
   a.subscribe(notify);
   video.error = null;
