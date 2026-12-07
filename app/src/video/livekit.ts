@@ -21,6 +21,9 @@ export class LiveKitAdapter implements VideoAdapter {
     for (const ev of [RoomEvent.ParticipantConnected, RoomEvent.ParticipantDisconnected, RoomEvent.TrackSubscribed, RoomEvent.TrackUnsubscribed, RoomEvent.TrackMuted, RoomEvent.TrackUnmuted, RoomEvent.LocalTrackPublished, RoomEvent.LocalTrackUnpublished, RoomEvent.ActiveSpeakersChanged, RoomEvent.ParticipantNameChanged])
       (lk as { on(e: unknown, f: () => void): void }).on(ev, this.emit);
     lk.on(RoomEvent.Disconnected, this.emit);
+    // Remote audio has to be attached to an element to be heard; video is attached by the tiles.
+    lk.on(RoomEvent.TrackSubscribed, track => { if (track.kind === "audio") document.body.appendChild(track.attach()); });
+    lk.on(RoomEvent.TrackUnsubscribed, track => { if (track.kind === "audio") track.detach().forEach(el => el.remove()); });
     lk.on(RoomEvent.DataReceived, (bytes, part, _kind, topic) => {
       if (!part || !topic) return;
       try {
@@ -29,6 +32,7 @@ export class LiveKitAdapter implements VideoAdapter {
       } catch { /* ignore malformed */ }
     });
     await lk.connect(url, token);
+    await lk.startAudio().catch(() => {});
     this.lk = lk;
     this.room = room;
     // Mic and camera fail independently: someone without a camera still joins.

@@ -28,7 +28,7 @@ function liveFor(id: string): VideoParticipant | null {
   return ps.filter(p => !p.local).sort((x, y) => x.identity.localeCompare(y.identity))[k] ?? null;
 }
 
-function VideoEl({ identity, local }: { identity: string; local: boolean }) {
+export function VideoEl({ identity, local }: { identity: string; local: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const el = ref.current;

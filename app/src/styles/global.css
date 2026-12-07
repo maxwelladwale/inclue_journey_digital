@@ -295,3 +295,12 @@ button[data-rm]{cursor:pointer}
 .face .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .face.me .vid{transform:scaleX(-1)}
 .face .nm,.face .badge,.face .mute,.face .call{z-index:1}
+
+.vstrip{display:flex;gap:8px;padding:6px 2px 10px;overflow-x:auto}
+.vtile{position:relative;flex:0 0 auto;width:112px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#1d2252;display:flex;align-items:center;justify-content:center;color:#fff}
+.vtile.hi{outline:3px solid #f5c400}
+.vtile .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vtile.me .vid{transform:scaleX(-1)}
+.vtile .ini{font-size:1.6rem;font-weight:700;opacity:.85}
+.vtile .nm,.vtile .off{position:absolute;left:5px;font-size:.68rem;background:#0009;padding:1px 6px;border-radius:5px;z-index:1;max-width:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vtile .nm{bottom:5px}.vtile .off{top:5px;background:#b3261eCC}
