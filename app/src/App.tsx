@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect } from "react";
 import { G, owner, hooks } from "./engine/state";
 import { st } from "./engine/steps";
+import VideoStrip from "./shell/VideoStrip";
 import Participant, { MIGRATED } from "./steps/Participant";
 import { useStore, ui } from "./engine/store";
 import { footnote } from "./engine/session";
@@ -25,6 +26,7 @@ export default function App() {
     <div className={"wrap" + (wide ? " wide" : "")} id="wrap">
       <TopBar />
       <JourneyNav />
+      {mode && !migrated && <VideoStrip />}
       {!mode ? <main><StartScreen /></main> : migrated ? (
         <main id="main" key="react">
           {wide ? (

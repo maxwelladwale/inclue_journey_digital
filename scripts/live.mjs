@@ -32,5 +32,8 @@ await host.ev(`document.querySelector('#next').click()`); await sleep(1500);
 console.log("after host next → host:", await step(host), "| guest:", await step(guest));
 await host.ev(`document.querySelector('#journey [data-ch="3"]').click()`); await sleep(1500);
 console.log("again → host:", await step(host), "| guest:", await step(guest));
+await host.ev(`document.querySelector('#journey [data-ch="2"]').click()`); await sleep(800);
+await host.ev(`document.querySelector('#next').click()`); await sleep(1200);
+console.log("legacy step tiles (host/guest):", await host.ev(`document.querySelectorAll('.vtile').length+' on '+document.querySelector('#stepname').textContent`), await guest.ev(`document.querySelectorAll('.vtile').length`));
 console.log("errors host/guest:", host.errs.length, guest.errs.length, host.errs.concat(guest.errs).slice(0, 3));
 chrome.kill(); process.exit(0);
