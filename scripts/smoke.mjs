@@ -24,11 +24,12 @@ for(let i=0;i<260;i++){
     const q=s=>document.querySelector(s);
     const clickAll=sel=>document.querySelectorAll(sel).forEach(b=>{if(!b.disabled)b.click()});
     const fa=[...document.querySelectorAll('#factions button')]; fa.forEach(b=>{ if(/Send code|Show the|Start the|Call|Turn the|Switch to Check|Next question|Unmute/.test(b.textContent)) b.click(); });
-    const fc=q('#fcode'); if(fc){fc.value='4821'; fc.dispatchEvent(new Event('input')); q('#fsend')&&q('#fsend').click();}
-    if(q('#code')){ q('#code').value='4821'; q('#codego')&&q('#codego').click(); q('#codego2')&&q('#codego2').click(); }
+    const setv=(el,v)=>{ const P=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(P,'value').set.call(el,v); el.dispatchEvent(new Event('input',{bubbles:true})); };
+    const fc=q('#fcode'); if(fc){setv(fc,'4821'); q('#fsend')&&q('#fsend').click();}
+    if(q('#code')){ setv(q('#code'),'4821'); q('#codego')&&q('#codego').click(); q('#codego2')&&q('#codego2').click(); }
     ['#surveydone','#svy2done','#noshot','#ready41','#inrow','#agree','#commit','#respect','#qready','#reveal','#showcards','#swstart','#msg'].forEach(s=>{});
     clickAll('#surveydone,#svy2done,#noshot,#ready41,#inrow,#agree,#commit,#respect,#qready,#reveal,#showcards,#hand,#sw,#ifyes');
-    const tx=q('#msg'); if(tx){tx.value='Great session'; q('#sendmsg')&&q('#sendmsg').click();}
+    const tx=q('#msg'); if(tx){setv(tx,'Great session'); q('#sendmsg')&&q('#sendmsg').click();}
     const c=[...document.querySelectorAll('[data-c]')].slice(0,3); c.forEach(b=>b.click());
     const sh=[...document.querySelectorAll('[data-show]')][0]; sh&&sh.click();
     document.querySelectorAll('[data-vote="up"],[data-thumb="up"]').forEach(b=>b.click());
