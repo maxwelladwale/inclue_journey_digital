@@ -3,6 +3,7 @@
 import { IMG, GIFTPDF, DATA } from "../content/images";
 import { saveBlob } from "../lib/download";
 import { MIGRATED } from "../steps/Participant";
+import { decorateFaces } from "../video/bridge";
 import { hooks, G, F, COND, IDMAP, CODE, hsh, ALLFAKES, people, person, isFake, now, fakeDone, wake, touch, pd, flag, condOf, identOf, owner, setSH, everyone, IDN, CMAP } from "../engine/state";
 import { STEPS, CHNAME, TONE, st, scriptOf } from "../engine/steps";
 import { partner, rooms, goStep, onStepChanged, surveyDone, ownerLogic, raisedHand, voteOf, pickSet, pickOf, chooseCount, swipePos, isOut, xOf, rowOrder } from "../engine/logic";
@@ -306,6 +307,7 @@ function renderMain(){
   else host.innerHTML = participant();
   $("#main").classList.toggle("calm", !FRESH);
   if (before) glide(before);
+  decorateFaces($("#main"));
 }
 function renderConsole(){ const c = $("#con"); if (!c) return; c.innerHTML = facilitator(); wire(); }
 function typing(){ const a = document.activeElement; if (!a || !(a.tagName === "INPUT" || a.tagName === "TEXTAREA")) return null; if (a.closest(".screen")) return "screen"; if (a.closest("#con")) return "console"; return null; }

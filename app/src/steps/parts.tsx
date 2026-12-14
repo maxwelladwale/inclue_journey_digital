@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { video, type VideoParticipant } from "../video";
+import { video } from "../video";
+import { liveFor } from "../video/live";
 import { G, everyone, person, IDMAP, CMAP } from "../engine/state";
 import { st, CHNAME } from "../engine/steps";
 import { IMG } from "../content/images";
@@ -11,22 +12,6 @@ const Mic = () => (
     <path d="M2 2l8 8M6 1.5a1.6 1.6 0 0 1 1.6 1.6v2.2M4.4 3.6v1.6A1.6 1.6 0 0 0 7 6.6M3 5.5a3 3 0 0 0 5 2.2M6 8.6V10.5" stroke="#fff" strokeWidth="1.2" fill="none" strokeLinecap="round" />
   </svg>
 );
-
-/** The live participant shown in this tile: me, or the Nth other person who joined the room taking over the Nth simulated colleague. */
-function liveFor(id: string): VideoParticipant | null {
-  const a = video.adapter;
-  if (!a) return null;
-  const ps = a.participants();
-  const local = ps.find(p => p.local) ?? null;
-  const peer = G.PEER?.identity ? ps.find(p => p.identity === G.PEER!.identity) ?? null : null;
-  if (id === "fac") return G.MODE === "host" ? local : G.MODE === "guest" ? peer : null;
-  if (id === G.ME.id) return local;
-  if (G.PEER && id === G.PEER.id) return peer;
-  if (G.MODE !== "solo") return null;
-  const k = G.FAKES.findIndex((f: { id: string }) => f.id === id);
-  if (k < 0) return null;
-  return ps.filter(p => !p.local).sort((x, y) => x.identity.localeCompare(y.identity))[k] ?? null;
-}
 
 export function VideoEl({ identity, local }: { identity: string; local: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
