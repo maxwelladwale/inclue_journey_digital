@@ -44,19 +44,11 @@ function timeline(until, totalS, o = {}){ const rem = (until - now()) / 1000 - (
 const cu = until => `<span data-cu="${until}">${Math.ceil(Math.max(0, (until - now()) / 1000))}</span>`;
 function circle(center, o = {}){ const ids = ["fac", ...everyone()], n = ids.length;
   return `<div class="circle ${o.row?"torow":""} ${o.under?"tall":""}">${ids.map((id, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; const x = 50 + 41 * Math.cos(a), y = 50 + (o.under ? 37 : 39.5) * Math.sin(a); const e = o.each ? (o.each(id) || {}) : {};
-    const tg = o.row ? rowTarget(id) : null;
+    const tg = null;
     return `<div class="seat ${e.away?"away":""}" style="${n > 9 ? "width:14%;" : ""}left:${x.toFixed(2)}%;top:${y.toFixed(2)}%" ${tg ? `data-tx="${tg[0]}" data-ty="${tg[1]}" data-tw="${tg[2]}"` : ""}>${face(id, e)}${o.under && id !== "fac" ? `<div class="under">${o.under(id)}</div>` : ""}</div>`; }).join("")}<div class="ccenter ${o.wide?"wide":""}">${center}</div></div>`; }
 function textCenter(S, base){ const ti = G.SH.ti || 0; if (!S.texts || !ti) return base;
   const out = ti === 1 && base ? `<div class="out">${base}</div>` : "";
   return `<div class="xfade" data-k="${ti}">${out}<div class="in panel-txt" style="animation-delay:${out ? ".9s" : "0s"}">${S.texts[ti - 1].split("\n").map(p => `<p>${esc(p)}</p>`).join("")}</div></div>`; }
-function rowTarget(id){ const o = rowOrder(), n = o.length, two = n > 8; if (id === "fac") return [50, 17, two ? 14 : 20];
-  const i = o.indexOf(id); if (!two) return [(7 + i * (86 / Math.max(1, n - 1))).toFixed(2), 74, 11];
-  const per = Math.ceil(n / 2), r = Math.floor(i / per), c = i % per; return [(7 + c * (86 / Math.max(1, per - 1))).toFixed(2), r ? 86 : 66, 11]; }
-function animateRow(){ const seats = document.querySelectorAll(".circle.torow .seat[data-tx]"); if (!seats.length) return;
-  const go = () => seats.forEach(s => { s.style.left = s.dataset.tx + "%"; s.style.top = s.dataset.ty + "%"; s.style.width = s.dataset.tw + "%"; });
-  if (ROWDONE === G.SH.i){ seats.forEach(s => s.style.transition = "none"); go(); return; }
-  ROWDONE = G.SH.i; requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 700))); }
-let ROWDONE = -1;
 function partnerCondBox(p){ const c = condOf(p) || []; if (!c.length) return ""; return `<aside class="mycond" aria-label="Conversation conditions of ${esc(person(p).name)}"><b>${esc(person(p).name)}'s conditions</b>${c.map(x => mini(x)).join("")}</aside>`; }
 function fallSpread(ids, anim, rm){ ids = [...ids].sort((a, b) => IDMAP[a].number - IDMAP[b].number); const by = col => ids.filter(i => IDMAP[i].colour === col);
   const order = [...by("yellow"), ...by("red"), ...by("green")]; const delay = id => (order.indexOf(id) * .09).toFixed(2);
@@ -81,21 +73,6 @@ function participant(){
       : G.MY.svyStep === "q" ? `<div class="lob compact"><b>Six short questions</b><p class="hint">In the real version the six questions from eco.in-clue.me appear here.</p><button class="btn" type="button" id="surveydone">I have answered the 6 questions</button></div>`
       : `<div class="lob compact"><b>Open the six questions</b>${G.SH.code ? `<div class="codebox"><span>Your code</span><b>${esc(G.SH.code)}</b></div>` : `<p class="hint">The facilitator will show the code on your screen.</p>`}<label class="hint" for="code">Enter the code</label><input id="code" inputmode="numeric" autocomplete="off" maxlength="8" value="${esc(G.MY.codeTry||"")}"><button class="btn" type="button" id="codego">Continue</button>${G.MY.codeErr?`<p class="err">This code is not right. Check it with your facilitator.</p>`:""}</div>`;
       h = `<div class="center">${circle(inner, {wide:true, each:id => id === "fac" ? {} : (surveyDone(id) ? {} : {away:true, badge:"answering", bc:"grey"})})}</div>`; } break;
-   case "row": { const n = everyone().filter(id => flag(id, "inrow", 1, 6)).length;
-    h = `<div class="center"><p class="hint">Please stand up behind your camera.</p>${faces(everyone(), {each:id => ({badge: flag(id, "inrow", 1, 6) ? "standing" : null})})}
-      <button class="btn" type="button" id="inrow" ${G.MY.f.inrow?"disabled":""}>I'm standing</button><span class="meter">${n} of ${everyone().length} standing</span></div>`; } break;
-   case "torow": h = `<div class="center">${circle(`<span class="bigsay fadein" style="font-size:1.15rem;animation-delay:1.8s">Find yourself in the row.</span>`, {wide:true, row:true})}</div>`; break;
-   case "greet": { const order = rowOrder(); const mi = order.indexOf(G.ME.id); const L = order[mi - 1], Rr = order[mi + 1];
-    h = `<div class="center"><span class="banner">Everyone's microphone is open. Greet the people on your left and your right in your own way.</span>
-      <div class="faces lg" style="grid-template-columns:repeat(3,minmax(0,1fr));max-width:1000px">${L ? face(L, {badge:"on your left", bc:"hand"}) : "<div></div>"}${face(G.ME.id)}${Rr ? face(Rr, {badge:"on your right", bc:"hand"}) : "<div></div>"}</div></div>`; } break;
-   case "lineup": { meta = G.SH.ph === "silent" ? "Silent line-up · microphones off" : "Check · talk and adjust"; const order = rowOrder(); const out = everyone().filter(id => isOut(id)); const meOut = isOut(G.ME.id);
-    const two = order.length > 8, cols = two ? Math.ceil(order.length / 2) : order.length;
-    h = `<div class="center"><div class="facbig ${two?"small":""}">${face("fac")}</div>
-      ${G.SH.qshown ? `<span class="banner ${G.SH.ph==="silent"?"silent":""}">${G.SH.ph==="silent"?"Without talking. Drag your own face into place.":"Now talk with each other and check the order."}</span><div class="lineup-ends"><span>← ${esc(S.ends[0])}</span><span>${esc(S.ends[1])} →</span></div>` : `<span class="banner">Listen to the facilitator.</span>`}
-      <div class="faces" id="lineup" style="grid-template-columns:repeat(${Math.max(1,cols)},minmax(0,1fr))">${order.map(id => face(id, {drag:id===G.ME.id && G.SH.qshown, muted:G.SH.ph==="silent"})).join("")}</div>
-      ${meOut || !G.SH.qshown ? "" : `<div class="row-btns"><button class="btn ghost" type="button" id="mvL">← Move</button><button class="btn ghost" type="button" id="mvR">Move →</button></div>`}
-      ${out.length ? `<p class="hint">Not in this line-up: ${out.map(id => esc(person(id).name)).join(", ")}</p>` : ""}
-      <button class="btn ghost" type="button" id="optout">${meOut ? "Join the line-up again" : "I prefer not to do this one"}</button></div>`; } break;
    case "choose3": { const sel = new Set(G.MY.cond || []);
     const cardsAt = G.SH.t0, end = cardsAt + 120000, over = t >= end; wake(cardsAt); wake(end);
     h = `<div class="center"><h2 style="font-size:1.5rem">${esc(F.F14)}</h2>
@@ -316,7 +293,7 @@ function render(){
   const ty = typing(); if (ty === "console") return; if (ty === "screen"){ renderConsole(); return; }
   const S = st();
   if (performance.now() < HOLD && G.SH.i === HOLDI){ renderConsole(); clearTimeout(holdT); holdT = setTimeout(render, HOLD - performance.now() + 30); return; }
-  renderMain(); animateRow(); wire(); notify();
+  renderMain(); wire(); notify();
 }
 const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
 function setF(k){ G.MY.f[k] = true; touch(); render(); }
@@ -334,7 +311,6 @@ function wire(){
   on("#svy2done", () => { G.MY.svy2 = true; touch(); render(); });
   document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const id = b.dataset.rm; b.classList.add("leaving"); setTimeout(() => { G.MY.removed = G.MY.removed || []; G.MY.removed.push(id); G.MY.ident = G.MY.ident.filter(x => x !== id); touch(); render(); }, 380); });
   on("#unrm", () => { const id = (G.MY.removed || []).pop(); if (id && !G.MY.ident.includes(id)) G.MY.ident.push(id); touch(); render(); });
-  on("#inrow", () => setF("inrow"));
   on("#agree", () => setF("agree"));
   on("#respect", () => setF("respect"));
   on("#qready", () => { if (G.SH.duo) setF("ready" + G.SH.duo.qn); });
@@ -356,19 +332,9 @@ function wire(){
   on("#dissolve", () => { G.MY.keep = [...G.MY.ident]; G.MY.ident = []; G.MY.f.dissolved = true; G.MY.goneAt = performance.now(); touch(); render(); setTimeout(render, 3700); });
   const mb = $("#msg"); if (mb) mb.oninput = () => { G.MY.draft = mb.value; };
   on("#sendmsg", () => { const v = ($("#msg").value || "").trim(); if (!v) return; $("#msg").blur(); G.MY.msg = v.slice(0, 600); G.MY.msgSent = true; touch(); render(); });
-  on("#optout", () => { G.MY.out[G.SH.i] = !G.MY.out[G.SH.i]; touch(); render(); });
-  const move = d => { const o = rowOrder(), i = o.indexOf(G.ME.id), j = i + d; if (j < 0 || j >= o.length) return;
-    const nb = xOf(o[j]), nb2 = o[j + d] != null ? xOf(o[j + d]) : nb + d * .2; G.MY.x[G.SH.i] = (nb + nb2) / 2; touch(); render(); };
-  on("#mvL", () => move(-1)); on("#mvR", () => move(1));
-  if (S.kind === "lineup" && G.SH.qshown) wireDrag();
   if (S.kind === "swipe") wireSwipe();
   const gs = $("#gs"); if (gs) gs.oninput = () => setSH(s => s.galS = +gs.value);
 }
-function wireDrag(){ const el = document.querySelector('#lineup .face.me'); if (!el) return;
-  el.onpointerdown = e => { dragging = true; el.setPointerCapture(e.pointerId); const x0 = e.clientX, w = el.getBoundingClientRect().width + 10;
-    el.onpointermove = ev => { el.style.transform = `translateX(${ev.clientX - x0}px)`; };
-    el.onpointerup = ev => { dragging = false; const steps = Math.round((ev.clientX - x0) / w); if (steps){ const o = rowOrder().filter(id => id !== G.ME.id); const i = Math.max(0, Math.min(o.length, rowOrder().indexOf(G.ME.id) + steps));
-      const a = i > 0 ? xOf(o[i - 1]) : xOf(o[0]) - .3, b = i < o.length ? xOf(o[i]) : xOf(o[o.length - 1]) + .3; G.MY.x[G.SH.i] = (a + b) / 2; touch(); } render(); }; }; }
 function wireSwipe(){
   const choose = yes => { const c = IDN[G.MY.deckPos || 0]; if (!c) return; G.MY.hist = G.MY.hist || []; G.MY.hist.push([c.id, yes]); if (yes && !G.MY.ident.includes(c.id)) G.MY.ident.push(c.id); G.MY.deckPos = (G.MY.deckPos || 0) + 1; touch(); render(); };
   on("#swR", () => choose(true)); on("#swL", () => choose(false));

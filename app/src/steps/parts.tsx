@@ -1,11 +1,12 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { video } from "../video";
 import { liveFor } from "../video/live";
 import { G, everyone, person, IDMAP, CMAP } from "../engine/state";
+import { rowOrder } from "../engine/logic";
 import { st, CHNAME } from "../engine/steps";
 import { IMG } from "../content/images";
 
-export type FaceOpts = { hi?: boolean; drag?: boolean; badge?: string | null; bc?: string; muted?: boolean; away?: boolean };
+export type FaceOpts = { hi?: boolean; on?: React.HTMLAttributes<HTMLDivElement>; drag?: boolean; badge?: string | null; bc?: string; muted?: boolean; away?: boolean };
 
 const Mic = () => (
   <svg viewBox="0 0 12 12" aria-hidden="true">
@@ -13,14 +14,17 @@ const Mic = () => (
   </svg>
 );
 
-export function VideoEl({ identity, local }: { identity: string; local: boolean }) {
+export function VideoEl({ identity }: { identity: string; local?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el || !video.adapter) return;
-    return video.adapter.attach(identity, el);
+    const detach = video.adapter.attach(identity, el);
+    el.play().catch(() => {});
+    return detach;
   }, [identity]);
-  return <video ref={ref} className="vid" autoPlay playsInline muted={local} />;
+  // Audio is played by the adapter's own <audio> elements, so tiles are always muted.
+  return <video ref={ref} className="vid" autoPlay playsInline muted />;
 }
 
 export function Face({ id, o = {} }: { id: string; o?: FaceOpts }) {
@@ -30,7 +34,7 @@ export function Face({ id, o = {} }: { id: string; o?: FaceOpts }) {
   const me = id === G.ME.id;
   const real = (G.PEER && id === G.PEER.id) || !!live;
   return (
-    <div className={`face ${me ? "me" : ""} ${o.hi || live?.speaking ? "hi" : ""} ${o.drag ? "drag" : ""}`} data-id={id} style={{ background: `linear-gradient(140deg, ${p.hue}, ${p.hue}99)` }}>
+    <div className={`face ${me ? "me" : ""} ${o.hi || live?.speaking ? "hi" : ""} ${o.drag ? "drag" : ""}`} data-id={id} style={{ background: `linear-gradient(140deg, ${p.hue}, ${p.hue}99)` }} {...o.on}>
       {live?.cam ? <VideoEl key={live.identity} identity={live.identity} local={live.local} /> : <span className="ini">{p.name.slice(0, 1)}</span>}
       <span className="nm">{p.name}{me ? " (you)" : ""}</span>
       {real && !live?.cam && live && <span className="call">live</span>}
@@ -40,16 +44,38 @@ export function Face({ id, o = {} }: { id: string; o?: FaceOpts }) {
   );
 }
 
-export function Circle({ center, wide, each }: { center: ReactNode; wide?: boolean; each?: (id: string) => FaceOpts }) {
+let ROWDONE = -1;
+
+export function rowTarget(id: string): [number, number, number] {
+  const o = rowOrder(), n = o.length, two = n > 8;
+  if (id === "fac") return [50, 17, two ? 14 : 20];
+  const i = o.indexOf(id);
+  if (!two) return [+(7 + i * (86 / Math.max(1, n - 1))).toFixed(2), 74, 11];
+  const per = Math.ceil(n / 2), r = Math.floor(i / per), c = i % per;
+  return [+(7 + c * (86 / Math.max(1, per - 1))).toFixed(2), r ? 86 : 66, 11];
+}
+
+export function Circle({ center, wide, each, row }: { center: ReactNode; wide?: boolean; each?: (id: string) => FaceOpts; row?: boolean }) {
   const ids = ["fac", ...everyone()];
   const n = ids.length;
+  const instant = row && ROWDONE === G.SH.i;
+  const [go, setGo] = useState(!!instant);
+  useEffect(() => {
+    if (!row || go) return;
+    ROWDONE = G.SH.i;
+    const t = setTimeout(() => setGo(true), 700);
+    return () => clearTimeout(t);
+  }, [row, go]);
   return (
-    <div className="circle">
+    <div className={`circle ${row ? "torow" : ""}`}>
       {ids.map((id, i) => {
         const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
         const e = each ? each(id) : {};
-        const style: CSSProperties = { left: `${(50 + 41 * Math.cos(a)).toFixed(2)}%`, top: `${(50 + 39.5 * Math.sin(a)).toFixed(2)}%` };
-        if (n > 9) style.width = "14%";
+        let x = 50 + 41 * Math.cos(a), y = 50 + 39.5 * Math.sin(a), w: number | undefined = n > 9 ? 14 : undefined;
+        if (row && go) [x, y, w] = rowTarget(id);
+        const style: CSSProperties = { left: `${x.toFixed(2)}%`, top: `${y.toFixed(2)}%` };
+        if (w) style.width = `${w}%`;
+        if (instant) style.transition = "none";
         return (
           <div key={id} className={`seat ${e.away ? "away" : ""}`} style={style}>
             <Face id={id} o={e} />

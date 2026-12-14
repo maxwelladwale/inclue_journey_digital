@@ -2,13 +2,15 @@ import { useState } from "react";
 import { G, touch, flag, everyone } from "../engine/state";
 import { st, CHNAME } from "../engine/steps";
 import { readyOf } from "../engine/actions";
+import { rowOrder, isOut, xOf } from "../engine/logic";
+import { person } from "../engine/state";
 import { IMG, GIFTPDF } from "../content/images";
 import { saveBlob } from "../lib/download";
 import type { Step, StepKind } from "../engine/types";
 import { Circle, CImg, TextCard, Face, Spread, Head, BOX1, BOX19 } from "./parts";
 
 /** Kinds rendered by React. Everything else is still drawn by the legacy renderer. */
-export const MIGRATED = new Set<StepKind>(["welcome", "noscreens", "card", "brieftext", "takeaway", "back", "follow", "gift"]);
+export const MIGRATED = new Set<StepKind>(["welcome", "noscreens", "card", "brieftext", "takeaway", "back", "follow", "gift", "row", "torow", "greet", "lineup"]);
 
 const setFlag = (k: string) => { G.MY.f[k] = true; touch(); };
 const Center = ({ children }: { children: React.ReactNode }) => <div className="center">{children}</div>;
@@ -150,6 +152,102 @@ function Gift() {
   );
 }
 
+function Row() {
+  const ids = everyone();
+  const n = ids.filter(id => flag(id, "inrow", 1, 6)).length;
+  return (
+    <Center>
+      <p className="hint">Please stand up behind your camera.</p>
+      <div className="faces">{ids.map(id => <Face key={id} id={id} o={{ badge: flag(id, "inrow", 1, 6) ? "standing" : null }} />)}</div>
+      <button className="btn" type="button" id="inrow" disabled={!!G.MY.f.inrow} onClick={() => setFlag("inrow")}>I'm standing</button>
+      <span className="meter">{n} of {ids.length} standing</span>
+    </Center>
+  );
+}
+
+function ToRow() {
+  return <Center><Circle wide row center={<span className="bigsay fadein" style={{ fontSize: "1.15rem", animationDelay: "1.8s" }}>Find yourself in the row.</span>} /></Center>;
+}
+
+function Greet() {
+  const order = rowOrder();
+  const mi = order.indexOf(G.ME.id);
+  const L = order[mi - 1], R = order[mi + 1];
+  return (
+    <Center>
+      <span className="banner">Everyone's microphone is open. Greet the people on your left and your right in your own way.</span>
+      <div className="faces lg" style={{ gridTemplateColumns: "repeat(3,minmax(0,1fr))", maxWidth: 1000 }}>
+        {L ? <Face id={L} o={{ badge: "on your left", bc: "hand" }} /> : <div />}
+        <Face id={G.ME.id} />
+        {R ? <Face id={R} o={{ badge: "on your right", bc: "hand" }} /> : <div />}
+      </div>
+    </Center>
+  );
+}
+
+function moveMe(d: number) {
+  const o = rowOrder(), i = o.indexOf(G.ME.id), j = i + d;
+  if (j < 0 || j >= o.length) return;
+  const nb = xOf(o[j]), nb2 = o[j + d] != null ? xOf(o[j + d]) : nb + d * 0.2;
+  G.MY.x[G.SH.i] = (nb + nb2) / 2;
+  touch();
+}
+
+const dragHandlers = {
+  onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    const el = e.currentTarget;
+    el.setPointerCapture(e.pointerId);
+    const x0 = e.clientX, w = el.getBoundingClientRect().width + 10;
+    el.onpointermove = ev => { el.style.transform = `translateX(${ev.clientX - x0}px)`; };
+    el.onpointerup = ev => {
+      el.onpointermove = el.onpointerup = null;
+      el.style.transform = "";
+      const steps = Math.round((ev.clientX - x0) / w);
+      if (!steps) return;
+      const o = rowOrder().filter(id => id !== G.ME.id);
+      const i = Math.max(0, Math.min(o.length, rowOrder().indexOf(G.ME.id) + steps));
+      const a = i > 0 ? xOf(o[i - 1]) : xOf(o[0]) - 0.3, b = i < o.length ? xOf(o[i]) : xOf(o[o.length - 1]) + 0.3;
+      G.MY.x[G.SH.i] = (a + b) / 2;
+      touch();
+    };
+  },
+};
+
+function Lineup({ S }: { S: Step }) {
+  const order = rowOrder();
+  const out = everyone().filter(id => isOut(id));
+  const meOut = isOut(G.ME.id);
+  const silent = G.SH.ph === "silent";
+  const two = order.length > 8;
+  const cols = two ? Math.ceil(order.length / 2) : order.length;
+  const ends = S.ends as [string, string];
+  return (
+    <Center>
+      <div className={`facbig ${two ? "small" : ""}`}><Face id="fac" /></div>
+      {G.SH.qshown
+        ? <>
+            <span className={`banner ${silent ? "silent" : ""}`}>{silent ? "Without talking. Drag your own face into place." : "Now talk with each other and check the order."}</span>
+            <div className="lineup-ends"><span>← {ends[0]}</span><span>{ends[1]} →</span></div>
+          </>
+        : <span className="banner">Listen to the facilitator.</span>}
+      <div className="faces" id="lineup" style={{ gridTemplateColumns: `repeat(${Math.max(1, cols)},minmax(0,1fr))` }}>
+        {order.map(id => {
+          const mine = id === G.ME.id && G.SH.qshown;
+          return <Face key={id} id={id} o={{ drag: mine, muted: silent, on: mine ? dragHandlers : undefined }} />;
+        })}
+      </div>
+      {!meOut && G.SH.qshown && (
+        <div className="row-btns">
+          <button className="btn ghost" type="button" id="mvL" onClick={() => moveMe(-1)}>← Move</button>
+          <button className="btn ghost" type="button" id="mvR" onClick={() => moveMe(1)}>Move →</button>
+        </div>
+      )}
+      {out.length > 0 && <p className="hint">Not in this line-up: {out.map(id => person(id).name).join(", ")}</p>}
+      <button className="btn ghost" type="button" id="optout" onClick={() => { G.MY.out[G.SH.i] = !G.MY.out[G.SH.i]; touch(); }}>{meOut ? "Join the line-up again" : "I prefer not to do this one"}</button>
+    </Center>
+  );
+}
+
 export default function Participant() {
   const S = st();
   const body = (() => {
@@ -162,13 +260,17 @@ export default function Participant() {
       case "back": return <Back />;
       case "follow": return <Follow />;
       case "gift": return <Gift />;
+      case "row": return <Row />;
+      case "torow": return <ToRow />;
+      case "greet": return <Greet />;
+      case "lineup": return <Lineup S={S} />;
       default: return null;
     }
   })();
   if (G.SH.closed) {
     return <section className="screen"><Head where="Closed" /><div className="body"><div className="center"><span className="bigsay">The session is closed. Thank you.</span></div></div></section>;
   }
-  const meta = S.kind === "welcome" ? "Before the session" : S.kind === "takeaway" ? "Reading moment" : "Main room · everyone";
+  const meta = S.kind === "lineup" ? (G.SH.ph === "silent" ? "Silent line-up · microphones off" : "Check · talk and adjust") : S.kind === "welcome" ? "Before the session" : S.kind === "takeaway" ? "Reading moment" : "Main room · everyone";
   return (
     <section className="screen" aria-label="Participant screen" key={G.SH.i}>
       <Head where={CHNAME[S.ch]} meta={meta} />
