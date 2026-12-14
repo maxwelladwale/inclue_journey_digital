@@ -1,6 +1,7 @@
 import { G, hooks } from "./state";
 import { STEPS } from "./steps";
-import { notify } from "./store";
+import { notify, subscribe } from "./store";
+import { followRoom } from "./rooms";
 import { video } from "../video";
 
 /**
@@ -56,6 +57,7 @@ export function startSync() {
     const ids = a.participants().filter(p => !p.local).map(p => p.identity).sort().join(",");
     if (ids !== known) { known = ids; publishNow(); }
   }));
+  off.push(subscribe(followRoom));
   beat = setInterval(publishNow, 3000);
   publishNow();
 }

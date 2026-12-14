@@ -32,8 +32,12 @@ await host.ev(`document.querySelector('#next').click()`); await sleep(1500);
 console.log("after host next → host:", await step(host), "| guest:", await step(guest));
 await host.ev(`document.querySelector('#journey [data-ch="3"]').click()`); await sleep(1500);
 console.log("again → host:", await step(host), "| guest:", await step(guest));
-await host.ev(`document.querySelector('#journey [data-ch="2"]').click()`); await sleep(800);
-await host.ev(`document.querySelector('#next').click()`); await sleep(1200);
-console.log("legacy step tiles (host/guest):", await host.ev(`document.querySelectorAll('.vtile').length+' on '+document.querySelector('#stepname').textContent`), await guest.ev(`document.querySelectorAll('.vtile').length`));
+await host.ev(`document.querySelector('#journey [data-ch="3"]').click()`); await sleep(1000);
+const room = t => t.ev(`window.__kv.adapter?.room`);
+for (let i = 0; i < 9; i++) {
+  await sleep(1500);
+  console.log((await host.ev(`document.querySelector('#stepname').textContent.slice(0,32)`)), "| rooms host/guest:", await room(host), await room(guest), "| tiles", await host.ev(`document.querySelectorAll('.vtile').length`), await guest.ev(`document.querySelectorAll('.vtile').length`));
+  await host.ev(`(()=>{const n=document.querySelector('#next'); if(n&&!n.disabled) n.click(); else document.querySelectorAll('#factions button').forEach(b=>b.click());})()`);
+}
 console.log("errors host/guest:", host.errs.length, guest.errs.length, host.errs.concat(guest.errs).slice(0, 3));
 chrome.kill(); process.exit(0);

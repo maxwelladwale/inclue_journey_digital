@@ -304,3 +304,4 @@ button[data-rm]{cursor:pointer}
 .vtile .ini{font-size:1.6rem;font-weight:700;opacity:.85}
 .vtile .nm,.vtile .off{position:absolute;left:5px;font-size:.68rem;background:#0009;padding:1px 6px;border-radius:5px;z-index:1;max-width:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vtile .nm{bottom:5px}.vtile .off{top:5px;background:#b3261eCC}
+.vroom{flex:0 0 auto;align-self:center;font-size:.8rem;font-weight:600;color:#3b4a9a;padding:0 6px}
