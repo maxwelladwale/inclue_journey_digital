@@ -12,7 +12,7 @@ const mk = async url => {
   await send("Runtime.enable");
   return { errs, ev: async ex => (await send("Runtime.evaluate", { expression: ex, returnByValue: true, awaitPromise: true })).result?.value };
 };
-const U = "http://localhost:4173/?video=mock";
+const U = "http://localhost:4173/?video=mockcam";
 const host = await mk(U); const guest = await mk(U);
 await sleep(1500);
 const setName = (t, n) => t.ev(`(()=>{const i=document.querySelector('#nm');const s=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;s.call(i,'${n}');i.dispatchEvent(new Event('input',{bubbles:true}));})()`);
@@ -30,13 +30,12 @@ console.log("guest peer name on faces:", await guest.ev(`[...document.querySelec
 console.log("host step:", await step(host), "| guest step:", await step(guest));
 await host.ev(`document.querySelector('#next').click()`); await sleep(1500);
 console.log("after host next → host:", await step(host), "| guest:", await step(guest));
-await host.ev(`document.querySelector('#journey [data-ch="3"]').click()`); await sleep(1500);
-console.log("again → host:", await step(host), "| guest:", await step(guest));
-await host.ev(`document.querySelector('#journey [data-ch="3"]').click()`); await sleep(1000);
 const room = t => t.ev(`window.__kv.adapter?.room`);
-for (let i = 0; i < 9; i++) {
-  await sleep(1500);
-  console.log((await host.ev(`document.querySelector('#stepname').textContent.slice(0,32)`)), "| rooms host/guest:", await room(host), await room(guest), "| tiles", await host.ev(`document.querySelectorAll('.vtile').length`), await guest.ev(`document.querySelectorAll('.vtile').length`));
+const counts = t => t.ev(`[document.querySelectorAll('.face video').length, document.querySelectorAll('.vtile video').length, [...document.querySelectorAll('.face video')].filter(v=>!v.paused&&v.readyState>1).length].join('/')`);
+await host.ev(`document.querySelector('#journey [data-ch="1"]').click()`); await sleep(800);
+for (let i = 0; i < 14; i++) {
+  await sleep(1300);
+  console.log((await host.ev(`document.querySelector('#stepname').textContent.slice(0,28)`)), "| room", await room(host), await room(guest), "| face/strip/playing host:", await counts(host), "guest:", await counts(guest));
   await host.ev(`(()=>{const n=document.querySelector('#next'); if(n&&!n.disabled) n.click(); else document.querySelectorAll('#factions button').forEach(b=>b.click());})()`);
 }
 console.log("errors host/guest:", host.errs.length, guest.errs.length, host.errs.concat(guest.errs).slice(0, 3));

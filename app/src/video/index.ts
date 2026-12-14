@@ -1,13 +1,15 @@
 import { notify } from "../engine/store";
 import { LiveKitAdapter } from "./livekit";
 import { MockAdapter } from "./mock";
+import { decorateFaces } from "./bridge";
 import type { VideoAdapter, VideoParticipant } from "./types";
 
 export type { VideoAdapter, VideoParticipant };
 
 /** The active adapter, or null while the session runs on simulated tiles only. */
 export const video: { adapter: VideoAdapter | null; error: string | null; name: string; code: string } = { adapter: null, error: null, name: "", code: "" };
-if (typeof window !== "undefined" && new URLSearchParams(location.search).get("video") === "mock") (window as unknown as { __kv: unknown }).__kv = video;
+const MODE = typeof location !== "undefined" ? new URLSearchParams(location.search).get("video") : null;
+if (MODE === "mock" || MODE === "mockcam") (window as unknown as { __kv: unknown }).__kv = video;
 
 /** Room name for a session code: "main" alone, or "main-<code>" so several demos can run at once. */
 export const roomFor = (kind: "main" | `duo-${number}`, code: string) => {
@@ -17,8 +19,9 @@ export const roomFor = (kind: "main" | `duo-${number}`, code: string) => {
 
 export async function startVideo(room: string, name: string, code = "") {
   video.name = name; video.code = code;
-  const a: VideoAdapter = new URLSearchParams(location.search).get("video") === "mock" ? new MockAdapter() : new LiveKitAdapter();
+  const a: VideoAdapter = MODE === "mock" || MODE === "mockcam" ? new MockAdapter() : new LiveKitAdapter();
   a.subscribe(notify);
+  a.subscribe(() => decorateFaces());
   video.error = null;
   try {
     await a.connect(room, name);
