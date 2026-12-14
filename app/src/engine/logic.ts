@@ -117,3 +117,6 @@ export function answerTo(p, req){ const d = pd(p); if (d) return d.ans && d.ans.
 export function incomingReq(p, r){ const d = pd(p); if (d) return d.req || null; const mine = identOf(G.ME.id).filter(i => IDMAP[i].colour !== "yellow"); if (!mine.length) return null;
   return fakeDone(p, "ask", 6, 12, r.t) ? {card: mine[Math.floor(hsh(p + "ask") * mine.length)], n:1} : null; }
 
+
+export const COMPANY = "Demo company";
+export function allMsgs(){ const out = []; if (G.MY.msg) out.push({name:G.ME.name, company:COMPANY, text:G.MY.msg}); if (G.PEERD && G.PEERD.msg) out.push({name:G.PEER ? G.PEER.name : "Guest", company:COMPANY, text:G.PEERD.msg}); return out; }

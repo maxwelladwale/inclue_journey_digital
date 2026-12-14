@@ -1,7 +1,6 @@
 import { notify } from "../engine/store";
 import { LiveKitAdapter } from "./livekit";
 import { MockAdapter } from "./mock";
-import { decorateFaces } from "./bridge";
 import type { VideoAdapter, VideoParticipant } from "./types";
 
 export type { VideoAdapter, VideoParticipant };
@@ -21,7 +20,6 @@ export async function startVideo(room: string, name: string, code = "") {
   video.name = name; video.code = code;
   const a: VideoAdapter = MODE === "mock" || MODE === "mockcam" ? new MockAdapter() : new LiveKitAdapter();
   a.subscribe(notify);
-  a.subscribe(() => decorateFaces());
   video.error = null;
   try {
     await a.connect(room, name);
