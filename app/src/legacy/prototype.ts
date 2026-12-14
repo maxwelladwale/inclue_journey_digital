@@ -68,24 +68,6 @@ function participant(){
   const S = st(), t = now(); let h = "", where = CHNAME[S.ch], meta = "Main room · everyone", corner = "";
   if (G.SH.closed) return `<section class="screen">${head("Closed", "")}<div class="body"><div class="center"><span class="bigsay">The session is closed. Thank you.</span></div></div></section>`;
   switch (S.kind){
-   case "survey": meta = "Six questions";
-    { const inner = G.MY.svy ? `<span class="bigsay" style="font-size:1.15rem">Thank you for answering the six questions.</span><span class="meter">${everyone().filter(surveyDone).length} of ${everyone().length} in the circle</span>`
-      : G.MY.svyStep === "q" ? `<div class="lob compact"><b>Six short questions</b><p class="hint">In the real version the six questions from eco.in-clue.me appear here.</p><button class="btn" type="button" id="surveydone">I have answered the 6 questions</button></div>`
-      : `<div class="lob compact"><b>Open the six questions</b>${G.SH.code ? `<div class="codebox"><span>Your code</span><b>${esc(G.SH.code)}</b></div>` : `<p class="hint">The facilitator will show the code on your screen.</p>`}<label class="hint" for="code">Enter the code</label><input id="code" inputmode="numeric" autocomplete="off" maxlength="8" value="${esc(G.MY.codeTry||"")}"><button class="btn" type="button" id="codego">Continue</button>${G.MY.codeErr?`<p class="err">This code is not right. Check it with your facilitator.</p>`:""}</div>`;
-      h = `<div class="center">${circle(inner, {wide:true, each:id => id === "fac" ? {} : (surveyDone(id) ? {} : {away:true, badge:"answering", bc:"grey"})})}</div>`; } break;
-   case "choose3": { const sel = new Set(G.MY.cond || []);
-    const cardsAt = G.SH.t0, end = cardsAt + 120000, over = t >= end; wake(cardsAt); wake(end);
-    h = `<div class="center"><h2 style="font-size:1.5rem">${esc(F.F14)}</h2>
-      ${t < cardsAt ? `<p class="hint">The cards are coming…</p>` : `${over ? timeline(end, 1, {red:true, full:true, pre:"Time is up · finish your choice"}) : timeline(end, 120, {fmt:"mmss"})}<p class="hint">Choose 3 cards · ${sel.size} / 3</p>
-      <div class="deal ${FRESH2?"anim":""}">${COND.map((c, i) => `<button type="button" class="pickable ${sel.has(c.id)?"on":""} ${!sel.has(c.id)&&sel.size>=3?"off":""}" data-c="${c.id}" aria-pressed="${sel.has(c.id)}" style="animation-delay:${i*.1}s"><img class="cimg" src="${IMG[c.id]}" alt="${esc(c.text)}"></button>`).join("")}</div>`}</div>`; } break;
-   case "round": h = roundView(); break;
-   case "brief": h = `<div class="center">${circle(`<div class="xfade">${S.from ? `<div class="out">${cimg(S.from)}</div>` : ""}<div class="in panel-txt" style="animation-delay:${S.from ? ".9s" : "0s"}">${S.id === "3.2" ? `<p>In a moment you go into a duo room with one other person. Your 3 conversation conditions go with you. Before you can start, you'll have to accept each other's conversation conditions.</p><p>You get three questions, 3 minutes each. Share the time equally.</p><p><b>Share at your own comfort level.</b></p>` : `<p>New duos. You will see each other's red and green cards.</p><p>Click one card that intrigues you and ask <b>if</b> the person wants to share how this card affects their daily life or work. They can refuse and ask you to choose another card.</p><p>3 minutes each, then you change roles.</p><p><b>It is a conversation: feel free to ask questions or to refuse them. Being quiet is also okay.</b></p>`}</div></div>`, {wide:true})}</div>`; break;
-   case "poll": { const qs = ["Did you like this?","Did you learn something new?","Did you have something in common?","Did you notice any differences?"]; const qi = G.SH.poll ? G.SH.poll.qi : 0;
-    const ids = everyone(), up = ids.filter(id => voteOf(id, qi) === "up"), dn = ids.filter(id => voteOf(id, qi) === "down");
-    h = `<div class="center">${circle(`<h2 style="font-size:1.3rem">${qs[qi]}</h2>
-      <div class="row-btns"><button class="btn thumbbtn ${G.MY.votes[qi]==="up"?"ok":"ghost"}" type="button" data-vote="up">${THUMB}Up</button><button class="btn thumbbtn ${G.MY.votes[qi]==="down"?"ok":"ghost"}" type="button" data-vote="down">${THUMBD}Down</button></div>
-      <span class="meter">${up.length} up · ${dn.length} down</span>`, {wide:true, each:id => id === "fac" ? {} : ({badge: voteOf(id, qi) === "up" ? "up" : voteOf(id, qi) === "down" ? "down" : null, bc: voteOf(id, qi) === "down" ? "grey" : ""})})}
-      </div>`; } break;
    case "swipe": { meta = "Private · only you see this"; const end = G.SH.t0 + 240000 + G.SH.extra, rem = end - t, red = rem <= 60000, done = (G.MY.deckPos||0) >= IDN.length || rem <= 0;
     if (!red) wake(end - 60000); wake(end);
     if (false){ h = `<div class="center"><div class="panel-txt"><p>You can take as many cards as you want: all the cards that are part of who you are.</p><p><b>Do this at your own comfort level, as we will share afterwards.</b></p></div><button class="btn" type="button" id="swstart">Start</button>${timeline(end, 240, {fmt:"mmss"})}</div>`; break; }
@@ -115,22 +97,6 @@ function participant(){
       </div>`; break;
   }
   return `<section class="screen" aria-label="Participant screen">${head(where, meta)}<div class="body ${ENTER?"enter":""}">${corner}${h}</div></section>`;
-}
-function roundView(){
-  const r = G.SH.round; if (!r) return "";
-  if (r.done) return `<div class="center">${circle(`<button class="btn" type="button" id="agree" ${G.MY.f.agree?"disabled":""}>${G.MY.f.agree?"You agreed":"I agree to respect everyone's conditions"}</button><span class="hint">Your three conditions go with you into every duo room.</span>`,
-    {wide:true, under:id => `<div class="tri">${condOf(id).map(c => `<span class="chip ${CMAP[c].colour}">${esc(CMAP[c].text)}</span>`).join("")}</div>`, each:id => id === "fac" ? {} : ({badge: flag(id, "agree", 1, 5, r.doneT || G.SH.t0) ? "agreed" : null})})}</div>`;
-  if (!r.speaker) return `<div class="center">${circle(`<span class="hint">Listen to the facilitator.</span>`, {wide:true})}</div>`;
-  const spk = person(r.speaker), meSp = r.speaker === G.ME.id;
-  if (!r.card){
-    if (meSp){ const left = (G.MY.cond||[]).filter(c => !r.heard.includes(c));
-      return `<div class="center"><span class="banner">It's your turn. Show one of your cards.</span><div class="deal" style="max-width:520px">${left.map(c => `<button type="button" class="pickable" data-show="${c}"><img class="cimg" src="${IMG[c]}" alt="${esc(CMAP[c].text)}"></button>`).join("")}</div></div>`; }
-    return `<div class="center">${circle("", {each:id => ({hi:id===r.speaker, badge:id===r.speaker ? "next" : null})})}</div>`;
-  }
-  const holders = everyone().filter(id => id !== r.speaker && condOf(id).includes(r.card)); const iHold = holders.includes(G.ME.id); const up = holders.filter(id => raisedHand(id, r));
-  return `<div class="center">${circle(`<div class="fadein" style="width:100%">${cimg(r.card)}</div>`, {each:id => ({hi:id===r.speaker, badge: id === r.speaker ? "showing" : (holders.includes(id) && raisedHand(id, r) ? "hand up" : null), bc: id === r.speaker ? "" : "hand"})})}
-      ${iHold ? `<button class="btn" type="button" id="hand" ${G.MY.raised[r.card]?"disabled":""}>${G.MY.raised[r.card]?"Your hand is up":"I chose this card too · raise my hand"}</button>` : ""}
-      <span class="meter">${esc(spk.name)}${meSp?" (you)":""} shows a condition · ${up.length} ${up.length === 1 ? "hand" : "hands"} up</span>${r.heard.length ? `<div class="minis">${r.heard.map(c => mini(c)).join("")}</div>` : ""}</div>`;
 }
 function commonView(S){
   const c = G.SH.com || {}, p = partner(4), t = now();
@@ -264,18 +230,12 @@ function wire(){
   const fc = $("#fcode"); if (fc) fc.oninput = () => { FCODE = fc.value; };
   on("#fsend", () => { const v = (FCODE || "").trim(); if (v) setSH(s => s.code = v); if (fc) fc.blur(); });
   on("#onepager", onePager);
-  on("#surveydone", () => { G.MY.svy = true; touch(); render(); });
   on("#svy2done", () => { G.MY.svy2 = true; touch(); render(); });
   document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const id = b.dataset.rm; b.classList.add("leaving"); setTimeout(() => { G.MY.removed = G.MY.removed || []; G.MY.removed.push(id); G.MY.ident = G.MY.ident.filter(x => x !== id); touch(); render(); }, 380); });
   on("#unrm", () => { const id = (G.MY.removed || []).pop(); if (id && !G.MY.ident.includes(id)) G.MY.ident.push(id); touch(); render(); });
-  on("#agree", () => setF("agree"));
   on("#reveal", () => setF("reveal"));
   on("#swstart", () => { G.MY.swStarted = true; render(); });
-  on("#hand", () => { if (!G.SH.round || !G.SH.round.card) return; G.MY.raised[G.SH.round.card] = true; touch(); render(); });
-  document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { G.MY.show = b.dataset.show; touch(); render(); });
   document.querySelectorAll("[data-call]").forEach(b => b.onclick = () => callFirst(b.dataset.call));
-  document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { const s = new Set(G.MY.cond || []); const id = b.dataset.c; if (s.has(id)) s.delete(id); else if (s.size < 3) s.add(id); G.MY.cond = [...s]; touch(); render(); });
-  document.querySelectorAll("[data-vote]").forEach(b => b.onclick = () => { if (!G.SH.poll) return; G.MY.votes[G.SH.poll.qi] = b.dataset.vote; touch(); render(); });
   document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => {
     if (S.kind === "common"){ G.MY.pick["pick" + G.SH.i] = b.dataset.pick; touch(); render(); }
   });

@@ -2,15 +2,15 @@ import { useState } from "react";
 import { G, touch, flag, everyone } from "../engine/state";
 import { st, CHNAME } from "../engine/steps";
 import { readyOf } from "../engine/actions";
-import { rowOrder, isOut, xOf, partner, voteOf, answerTo, incomingReq } from "../engine/logic";
-import { person, F, condOf, identOf, wake, now, IDMAP } from "../engine/state";
+import { rowOrder, isOut, xOf, partner, voteOf, answerTo, incomingReq, surveyDone, raisedHand } from "../engine/logic";
+import { person, F, condOf, identOf, wake, now, IDMAP, CMAP, COND } from "../engine/state";
 import { IMG, GIFTPDF } from "../content/images";
 import { saveBlob } from "../lib/download";
 import type { Step, StepKind } from "../engine/types";
 import { Circle, CImg, TextCard, Face, Spread, Head, BOX1, BOX19, Mini, MiniBtn, Timeline, Countdown, PartnerConds } from "./parts";
 
 /** Kinds rendered by React. Everything else is still drawn by the legacy renderer. */
-export const MIGRATED = new Set<StepKind>(["welcome", "noscreens", "card", "brieftext", "takeaway", "back", "follow", "gift", "row", "torow", "greet", "lineup", "thumbs", "duo3", "ifduo"]);
+export const MIGRATED = new Set<StepKind>(["welcome", "noscreens", "card", "brieftext", "takeaway", "back", "follow", "gift", "row", "torow", "greet", "lineup", "thumbs", "duo3", "ifduo", "survey", "choose3", "round", "brief", "poll"]);
 
 const setFlag = (k: string) => { G.MY.f[k] = true; touch(); };
 const Center = ({ children }: { children: React.ReactNode }) => <div className="center">{children}</div>;
@@ -420,6 +420,151 @@ function IfDuo() {
   );
 }
 
+function Survey() {
+  const [, bump] = useState(0);
+  const ids = everyone();
+  const tryCode = (v: string) => {
+    G.MY.codeTry = v;
+    if (G.SH.code && v === G.SH.code) { G.MY.svyStep = "q"; G.MY.codeErr = false; } else G.MY.codeErr = true;
+    touch();
+  };
+  const [val, setVal] = useState(G.MY.codeTry || "");
+  const inner = G.MY.svy
+    ? <><span className="bigsay" style={{ fontSize: "1.15rem" }}>Thank you for answering the six questions.</span><span className="meter">{ids.filter(surveyDone).length} of {ids.length} in the circle</span></>
+    : G.MY.svyStep === "q"
+      ? <div className="lob compact"><b>Six short questions</b><p className="hint">In the real version the six questions from eco.in-clue.me appear here.</p><button className="btn" type="button" id="surveydone" onClick={() => { G.MY.svy = true; touch(); bump(n => n + 1); }}>I have answered the 6 questions</button></div>
+      : (
+        <div className="lob compact"><b>Open the six questions</b>
+          {G.SH.code ? <div className="codebox"><span>Your code</span><b>{G.SH.code}</b></div> : <p className="hint">The facilitator will show the code on your screen.</p>}
+          <label className="hint" htmlFor="code">Enter the code</label>
+          <input id="code" inputMode="numeric" autoComplete="off" maxLength={8} value={val} onChange={e => { setVal(e.target.value); G.MY.codeTry = e.target.value; }} onKeyDown={e => { if (e.key === "Enter") tryCode(val.trim()); }} />
+          <button className="btn" type="button" id="codego" onClick={() => tryCode(val.trim())}>Continue</button>
+          {G.MY.codeErr && <p className="err">This code is not right. Check it with your facilitator.</p>}
+        </div>
+      );
+  return (
+    <Center>
+      <Circle wide center={inner} each={id => (id === "fac" ? {} : surveyDone(id) ? {} : { away: true, badge: "answering", bc: "grey" })} />
+    </Center>
+  );
+}
+
+function Choose3() {
+  const t = now();
+  const sel = new Set<string>(G.MY.cond || []);
+  const cardsAt = G.SH.t0, end = cardsAt + 120000, over = t >= end;
+  wake(cardsAt); wake(end);
+  const toggle = (id: string) => { const s = new Set(sel); if (s.has(id)) s.delete(id); else if (s.size < 3) s.add(id); G.MY.cond = [...s]; touch(); };
+  return (
+    <Center>
+      <h2 style={{ fontSize: "1.5rem" }}>{(F as Record<string, string>).F14}</h2>
+      {t < cardsAt
+        ? <p className="hint">The cards are coming…</p>
+        : <>
+            {over ? <Timeline until={end} total={1} red full pre="Time is up · finish your choice" /> : <Timeline until={end} total={120} fmt="mmss" />}
+            <p className="hint">Choose 3 cards · {sel.size} / 3</p>
+            <div className="deal anim">
+              {COND.map((c: { id: string; text: string }, i: number) => (
+                <button key={c.id} type="button" data-c={c.id} aria-pressed={sel.has(c.id)} className={`pickable ${sel.has(c.id) ? "on" : ""} ${!sel.has(c.id) && sel.size >= 3 ? "off" : ""}`} style={{ animationDelay: `${i * 0.1}s` }} onClick={() => toggle(c.id)}>
+                  <img className="cimg" src={IMG[c.id]} alt={c.text} />
+                </button>
+              ))}
+            </div>
+          </>}
+    </Center>
+  );
+}
+
+function Round() {
+  const r = G.SH.round;
+  if (!r) return null;
+  if (r.done) {
+    return (
+      <Center>
+        <Circle wide
+          center={<><button className="btn" type="button" id="agree" disabled={!!G.MY.f.agree} onClick={() => setFlag("agree")}>{G.MY.f.agree ? "You agreed" : "I agree to respect everyone's conditions"}</button><span className="hint">Your three conditions go with you into every duo room.</span></>}
+          under={id => <div className="tri">{condOf(id).map((c: string) => <span key={c} className={`chip ${CMAP[c].colour}`}>{CMAP[c].text}</span>)}</div>}
+          each={id => (id === "fac" ? {} : { badge: flag(id, "agree", 1, 5, r.doneT || G.SH.t0) ? "agreed" : null })} />
+      </Center>
+    );
+  }
+  if (!r.speaker) return <Center><Circle wide center={<span className="hint">Listen to the facilitator.</span>} /></Center>;
+  const spk = person(r.speaker), meSp = r.speaker === G.ME.id;
+  if (!r.card) {
+    if (meSp) {
+      const left = (G.MY.cond || []).filter((c: string) => !r.heard.includes(c));
+      return (
+        <Center>
+          <span className="banner">It's your turn. Show one of your cards.</span>
+          <div className="deal" style={{ maxWidth: 520 }}>
+            {left.map((c: string) => <button key={c} type="button" className="pickable" data-show={c} onClick={() => { G.MY.show = c; touch(); }}><img className="cimg" src={IMG[c]} alt={CMAP[c].text} /></button>)}
+          </div>
+        </Center>
+      );
+    }
+    return <Center><Circle center="" each={id => ({ hi: id === r.speaker, badge: id === r.speaker ? "next" : null })} /></Center>;
+  }
+  const holders = everyone().filter(id => id !== r.speaker && condOf(id).includes(r.card));
+  const iHold = holders.includes(G.ME.id);
+  const up = holders.filter(id => raisedHand(id, r));
+  return (
+    <Center>
+      <Circle
+        center={<div className="fadein" style={{ width: "100%" }}><CImg k={r.card} /></div>}
+        each={id => ({ hi: id === r.speaker, badge: id === r.speaker ? "showing" : holders.includes(id) && raisedHand(id, r) ? "hand up" : null, bc: id === r.speaker ? "" : "hand" })} />
+      {iHold && <button className="btn" type="button" id="hand" disabled={!!G.MY.raised[r.card as string]} onClick={() => { G.MY.raised[r.card as string] = true; touch(); }}>{G.MY.raised[r.card as string] ? "Your hand is up" : "I chose this card too · raise my hand"}</button>}
+      <span className="meter">{spk.name}{meSp ? " (you)" : ""} shows a condition · {up.length} {up.length === 1 ? "hand" : "hands"} up</span>
+      {r.heard.length > 0 && <div className="minis">{r.heard.map((c: string) => <Mini key={c} id={c} />)}</div>}
+    </Center>
+  );
+}
+
+function Brief({ S }: { S: Step }) {
+  return (
+    <Center>
+      <Circle wide center={
+        <div className="xfade">
+          {S.from && <div className="out"><CImg k={S.from} /></div>}
+          <div className="in panel-txt" style={{ animationDelay: S.from ? ".9s" : "0s" }}>
+            {S.id === "3.2" ? <>
+              <p>In a moment you go into a duo room with one other person. Your 3 conversation conditions go with you. Before you can start, you'll have to accept each other's conversation conditions.</p>
+              <p>You get three questions, 3 minutes each. Share the time equally.</p>
+              <p><b>Share at your own comfort level.</b></p>
+            </> : <>
+              <p>New duos. You will see each other's red and green cards.</p>
+              <p>Click one card that intrigues you and ask <b>if</b> the person wants to share how this card affects their daily life or work. They can refuse and ask you to choose another card.</p>
+              <p>3 minutes each, then you change roles.</p>
+              <p><b>It is a conversation: feel free to ask questions or to refuse them. Being quiet is also okay.</b></p>
+            </>}
+          </div>
+        </div>} />
+    </Center>
+  );
+}
+
+const POLLQ = ["Did you like this?", "Did you learn something new?", "Did you have something in common?", "Did you notice any differences?"];
+function Poll() {
+  const qi = G.SH.poll ? G.SH.poll.qi : 0;
+  const ids = everyone();
+  const v = (id: string) => voteOf(id, qi);
+  const up = ids.filter(id => v(id) === "up"), dn = ids.filter(id => v(id) === "down");
+  const vote = (x: "up" | "down") => () => { if (!G.SH.poll) return; G.MY.votes[G.SH.poll.qi] = x; touch(); };
+  return (
+    <Center>
+      <Circle wide
+        each={id => (id === "fac" ? {} : { badge: v(id) === "up" ? "up" : v(id) === "down" ? "down" : null, bc: v(id) === "down" ? "grey" : "" })}
+        center={<>
+          <h2 style={{ fontSize: "1.3rem" }}>{POLLQ[qi]}</h2>
+          <div className="row-btns">
+            <button className={`btn thumbbtn ${G.MY.votes[qi] === "up" ? "ok" : "ghost"}`} type="button" data-vote="up" onClick={vote("up")}><Thumb />Up</button>
+            <button className={`btn thumbbtn ${G.MY.votes[qi] === "down" ? "ok" : "ghost"}`} type="button" data-vote="down" onClick={vote("down")}><Thumb rot={180} />Down</button>
+          </div>
+          <span className="meter">{up.length} up · {dn.length} down</span>
+        </>} />
+    </Center>
+  );
+}
+
 export default function Participant() {
   const S = st();
   const body = (() => {
@@ -439,6 +584,11 @@ export default function Participant() {
       case "thumbs": return <Thumbs />;
       case "duo3": return <Duo3 />;
       case "ifduo": return <IfDuo />;
+      case "survey": return <Survey />;
+      case "choose3": return <Choose3 />;
+      case "round": return <Round />;
+      case "brief": return <Brief S={S} />;
+      case "poll": return <Poll />;
       default: return null;
     }
   })();
@@ -447,7 +597,7 @@ export default function Participant() {
   }
   const duoCh = S.kind === "duo3" ? 3 : S.kind === "ifduo" ? 5 : 0;
   const where = duoCh ? `Chapter ${duoCh} · Duo room` : CHNAME[S.ch];
-  const meta = duoCh ? `With ${person(partner(duoCh)).name}` : S.kind === "lineup" ? (G.SH.ph === "silent" ? "Silent line-up · microphones off" : "Check · talk and adjust") : S.kind === "welcome" ? "Before the session" : S.kind === "takeaway" ? "Reading moment" : "Main room · everyone";
+  const meta = duoCh ? `With ${person(partner(duoCh)).name}` : S.kind === "survey" ? "Six questions" : S.kind === "lineup" ? (G.SH.ph === "silent" ? "Silent line-up · microphones off" : "Check · talk and adjust") : S.kind === "welcome" ? "Before the session" : S.kind === "takeaway" ? "Reading moment" : "Main room · everyone";
   return (
     <section className="screen" aria-label="Participant screen" key={G.SH.i}>
       <Head where={where} meta={meta} />
