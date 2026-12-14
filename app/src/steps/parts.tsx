@@ -105,19 +105,28 @@ export function TextCard({ art, text, box, cls = "" }: { art: string; text: stri
   );
 }
 
-export function Mini({ id, i = 0 }: { id: string; i?: number }) {
+export function Mini({ id, i = 0, pick, delay, still, onClick, rm }: { id: string; i?: number; pick?: boolean; delay?: number; still?: boolean; onClick?: () => void; rm?: (el: HTMLElement) => void }) {
   const c = IDMAP[id] || CMAP[id];
-  return <div className={`mini ${c.colour} appear`} style={{ animationDelay: `${(Math.min(i, 20) * 0.06).toFixed(2)}s` }}>{c.text}</div>;
+  const style: CSSProperties = still ? { animation: "none" } : { animationDelay: `${(delay ?? Math.min(i, 20) * 0.06).toFixed(2)}s` };
+  const cls = `mini ${c.colour} ${still ? "" : "appear"} ${pick ? "pick" : ""}`;
+  if (rm) return <button type="button" className={cls} style={style} aria-label={`Take out: ${c.text}`} data-rm={id} onClick={e => rm(e.currentTarget)}>{c.text}</button>;
+  if (onClick) return <button type="button" className={cls} style={style} data-pick={id} onClick={onClick}>{c.text}</button>;
+  return <div className={cls} style={style}>{c.text}</div>;
 }
 
-export function Spread({ ids }: { ids: string[] }) {
+export function Spread({ ids, mode = "plain", rm }: { ids: string[]; mode?: "plain" | "fall" | "big"; rm?: (el: HTMLElement, id: string) => void }) {
   const sorted = [...ids].sort((a, b) => IDMAP[a].number - IDMAP[b].number);
+  const by = (col: string) => sorted.filter(i => IDMAP[i].colour === col);
+  const order = [...by("yellow"), ...by("red"), ...by("green")];
   let n = 0;
   return (
-    <div className="spread">
+    <div className={`spread ${mode === "fall" ? "fall" : ""} ${mode === "big" ? "big sparkle" : ""}`}>
       {(["green", "red", "yellow"] as const).map(col => (
         <div className="rowc" key={col}>
-          {sorted.filter(i => IDMAP[i].colour === col).map(i => <Mini key={i} id={i} i={n++} />)}
+          {by(col).map(i => (
+            <Mini key={i} id={i} i={n++} rm={rm ? el => rm(el, i) : undefined}
+              delay={mode === "fall" ? order.indexOf(i) * 0.09 : mode === "big" ? n * 0.08 : undefined} />
+          ))}
         </div>
       ))}
     </div>

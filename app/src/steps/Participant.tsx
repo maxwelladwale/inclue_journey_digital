@@ -1,16 +1,15 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { G, touch, flag, everyone } from "../engine/state";
 import { st, CHNAME } from "../engine/steps";
 import { readyOf } from "../engine/actions";
-import { rowOrder, isOut, xOf, partner, voteOf, answerTo, incomingReq, surveyDone, raisedHand } from "../engine/logic";
-import { person, F, condOf, identOf, wake, now, IDMAP, CMAP, COND } from "../engine/state";
+import { rowOrder, isOut, xOf, partner, voteOf, answerTo, incomingReq, surveyDone, raisedHand, pickOf, pickSet, allMsgs } from "../engine/logic";
+import { person, F, condOf, identOf, wake, now, IDMAP, CMAP, COND, IDN } from "../engine/state";
 import { IMG, GIFTPDF } from "../content/images";
 import { saveBlob } from "../lib/download";
-import type { Step, StepKind } from "../engine/types";
+import type { Step } from "../engine/types";
 import { Circle, CImg, TextCard, Face, Spread, Head, BOX1, BOX19, Mini, MiniBtn, Timeline, Countdown, PartnerConds } from "./parts";
 
 /** Kinds rendered by React. Everything else is still drawn by the legacy renderer. */
-export const MIGRATED = new Set<StepKind>(["welcome", "noscreens", "card", "brieftext", "takeaway", "back", "follow", "gift", "row", "torow", "greet", "lineup", "thumbs", "duo3", "ifduo", "survey", "choose3", "round", "brief", "poll"]);
 
 const setFlag = (k: string) => { G.MY.f[k] = true; touch(); };
 const Center = ({ children }: { children: React.ReactNode }) => <div className="center">{children}</div>;
@@ -565,6 +564,237 @@ function Poll() {
   );
 }
 
+function Swipe() {
+  const t = now();
+  const end = G.SH.t0 + 240000 + G.SH.extra, rem = end - t, red = rem <= 60000;
+  const pos = G.MY.deckPos || 0;
+  const done = pos >= IDN.length || rem <= 0;
+  if (!red) wake(end - 60000);
+  wake(end);
+  if (done) {
+    return <Center><span className="banner">{pos >= IDN.length ? "All cards done." : "Time is up. We continue with the cards you chose."}</span><p className="hint">{G.MY.ident.length} cards are part of who you are.</p></Center>;
+  }
+  const c = IDN[pos];
+  const choose = (yes: boolean) => {
+    const cur = IDN[G.MY.deckPos || 0];
+    if (!cur) return;
+    G.MY.hist = G.MY.hist || [];
+    G.MY.hist.push([cur.id, yes]);
+    if (yes && !G.MY.ident.includes(cur.id)) G.MY.ident.push(cur.id);
+    G.MY.deckPos = (G.MY.deckPos || 0) + 1;
+    touch();
+  };
+  const back = () => { const h = (G.MY.hist || []).pop(); if (!h) return; G.MY.ident = G.MY.ident.filter((i: string) => i !== h[0]); G.MY.deckPos = (G.MY.deckPos || 1) - 1; touch(); };
+  const drag = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    el.setPointerCapture(e.pointerId);
+    const x0 = e.clientX;
+    el.onpointermove = ev => { const dx = ev.clientX - x0; el.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; };
+    el.onpointerup = ev => {
+      el.onpointermove = el.onpointerup = null;
+      const dx = ev.clientX - x0;
+      el.style.transform = "";
+      if (Math.abs(dx) > 80) choose(dx > 0);
+    };
+  };
+  return (
+    <Center>
+      {red ? <Timeline until={end} total={60} red pre="Last minute · " fmt="mmss" /> : <Timeline until={end} total={180} sub={60} fmt="mmss" />}
+      <div className="swipewrap">
+        <button className="btn big-yn no" type="button" id="swL" onClick={() => choose(false)}><b>No</b><span>not part of me</span></button>
+        <div className="cw lg" id="sw" style={{ touchAction: "none", cursor: "grab" }} onPointerDown={drag}><img className="cimg" src={IMG[c.id]} alt={c.text} /></div>
+        <button className="btn big-yn" type="button" id="swR" onClick={() => choose(true)}><b>Yes</b><span>part of me</span></button>
+      </div>
+      <div className="row-btns"><button className="btn ghost" type="button" id="swB" disabled={!(G.MY.hist || []).length} onClick={back}>Back</button></div>
+      <span className="meter">Card {pos + 1} of {IDN.length} · {G.MY.ident.length} chosen</span>
+    </Center>
+  );
+}
+
+function Sort() {
+  const rm = (el: HTMLElement, id: string) => {
+    el.classList.add("leaving");
+    setTimeout(() => { G.MY.removed = G.MY.removed || []; G.MY.removed.push(id); G.MY.ident = G.MY.ident.filter((x: string) => x !== id); touch(); }, 380);
+  };
+  const unrm = () => { const id = (G.MY.removed || []).pop(); if (id && !G.MY.ident.includes(id)) G.MY.ident.push(id); touch(); };
+  return (
+    <Center>
+      <p className="hint">Your chosen cards: yellow closest to you, then red, then green.</p>
+      <Spread ids={G.MY.ident} mode="fall" rm={rm} />
+      {(G.MY.removed || []).length > 0 && <button className="btn ghost" type="button" id="unrm" onClick={unrm}>Back</button>}
+    </Center>
+  );
+}
+
+function Common({ S }: { S: Step }) {
+  const c = G.SH.com || ({} as NonNullable<typeof G.SH.com>);
+  const p = partner(4);
+  const name = person(p).name;
+  const tl = c.ph === "talk" ? <Timeline until={c.talkEnd!} total={120} pre="Talk · " fmt="mmss" /> : <Timeline until={(c.t0 ?? 0) + 60000} total={60} pre="Choose a card · " fmt="mmss" />;
+  if (c.ph === "thanks") return <Center><Pair p={p} /><span className="bigsay">Thank each other.</span><span className="meter">Back to the full room in <Countdown until={c.until!} /> s</span></Center>;
+  if (c.ph === "closed") return <Center><Pair p={p} /><button className="btn" type="button" id="reveal" onClick={() => setFlag("reveal")}>Show what we have in common</button></Center>;
+  const mine = pickOf(G.ME.id), his = pickOf(p);
+  if (c.ph === "talk") {
+    const picks = [mine, his].filter(Boolean) as string[];
+    return (
+      <Center>{tl}<div className="qbar">{S.q}</div><Pair p={p} />
+        <div className="minis">{picks.length ? picks.map(i => <Mini key={i} id={i} pick />) : <p className="hint">No cards this time. Talk about what that could mean.</p>}</div>
+      </Center>
+    );
+  }
+  const set: string[] = pickSet(S.mode, G.ME.id);
+  return (
+    <Center>{tl}<Pair p={p} size="sm" />
+      {S.mode === "diff"
+        ? <p className="convnote">Now the opposite: you only see the cards you don't have in common. Choose one of {name}'s cards.</p>
+        : <p className="hint">These are the cards you have in common. Each of you picks one; your partner does not see your choice yet.</p>}
+      {mine && <span className="banner">You chose a card. Waiting for {name}.</span>}
+      <div className="minis">
+        {set.length
+          ? set.map(i => <Mini key={i} id={i} pick={i === mine} onClick={() => { G.MY.pick["pick" + G.SH.i] = i; touch(); }} />)
+          : <p className="hint">No cards {S.mode === "same" ? "in common" : "to choose from"} this time.</p>}
+      </div>
+    </Center>
+  );
+}
+
+function Gallery({ S }: { S: Step }) {
+  const g = G.SH.gal;
+  const id = g && g.order[g.idx];
+  if (!g || !g.started) {
+    return (
+      <Center>
+        <div className="chtitle">Chapter 5</div>
+        <Circle wide center={
+          <div className="xfade">
+            <div className="out"><CImg k="F211" /></div>
+            <div className="in panel-txt" style={{ animationDelay: ".9s" }}>
+              <p>We will now see each other's chosen cards, one person at a time.</p>
+              <p><b>In silence, without comments.</b> Focus mostly on the red and green cards.</p>
+            </div>
+          </div>} />
+      </Center>
+    );
+  }
+  if (!id) {
+    const ti = G.SH.ti || 0;
+    return (
+      <Center>
+        <Circle wide center={ti && S.texts
+          ? <div className="xfade" key={ti}><div className="in panel-txt">{S.texts[ti - 1].split("\n").map((t, i) => <p key={i}>{t}</p>)}</div></div>
+          : <span className="banner">Everyone's cards have been seen.</span>} />
+      </Center>
+    );
+  }
+  return (
+    <Center>
+      <Timeline until={g.slideT0 + G.SH.galS * 1000} total={G.SH.galS} pre={`${g.idx + 1} of ${g.order.length} · `} fmt="s" />
+      <div className="faces" style={{ maxWidth: 260 }}><Face key={id} id={id} o={{ muted: true }} /></div>
+      <Spread key={id} ids={identOf(id)} mode="big" />
+    </Center>
+  );
+}
+
+function Missing() {
+  const taken = new Set<string>();
+  everyone().forEach(id => identOf(id).forEach((i: string) => taken.add(i)));
+  const miss = IDN.filter((c: { colour: string; id: string }) => c.colour !== "yellow" && !taken.has(c.id));
+  return (
+    <Center>
+      <span className="banner">Red and green cards nobody took · {miss.length}</span>
+      {(["red", "green"] as const).map(col => (
+        <div key={col} className="minis sparkle" style={{ maxWidth: 980 }}>
+          {miss.filter((c: { colour: string }) => c.colour === col).map((c: { id: string }, i: number) => <Mini key={c.id} id={c.id} delay={(col === "green" ? 6 : 0) * 0.15 + i * 0.15} />)}
+        </div>
+      ))}
+      <div className="faces">{everyone().map(id => <Face key={id} id={id} />)}</div>
+    </Center>
+  );
+}
+
+function Reflect() {
+  const open = !!G.SH.open;
+  return <Center><Circle wide each={() => ({ muted: !open })} center={<span className="hint">{open ? "Your microphone is open." : "Think about it in silence."}</span>} /></Center>;
+}
+
+function Post() {
+  const [val, setVal] = useState(G.MY.codeTry2 || "");
+  const gone = !!G.MY.f.dissolved;
+  const [, bump] = useState(0);
+  useEffect(() => {
+    if (!gone) return;
+    const t = setTimeout(() => bump(n => n + 1), 3700);
+    return () => clearTimeout(t);
+  }, [gone]);
+  const tryCode = () => {
+    const v = val.trim();
+    G.MY.codeTry2 = v;
+    if (G.SH.code && v === G.SH.code) { G.MY.svy2Step = "q"; G.MY.codeErr = false; } else G.MY.codeErr = true;
+    touch();
+  };
+  if (!G.MY.svy2) {
+    return (
+      <Center>
+        <div className="lob"><h2>The six questions, one more time</h2>
+          {G.SH.code ? <div className="codebox"><span>Your code</span><b>{G.SH.code}</b></div> : <p className="hint">The facilitator will show the code on your screen.</p>}
+          {G.MY.svy2Step === "q"
+            ? <><p className="hint">In the real version the six questions open here.</p><button className="btn" type="button" id="svy2done" onClick={() => { G.MY.svy2 = true; touch(); }}>I have answered the 6 questions</button></>
+            : <>
+                <label className="hint" htmlFor="code">Enter the code</label>
+                <input id="code" inputMode="numeric" autoComplete="off" maxLength={8} value={val} onChange={e => setVal(e.target.value)} onKeyDown={e => { if (e.key === "Enter") tryCode(); }} />
+                <button className="btn" type="button" id="codego2" onClick={tryCode}>Continue</button>
+                {G.MY.codeErr && <p className="err">This code is not right. Check it with your facilitator.</p>}
+              </>}
+        </div>
+      </Center>
+    );
+  }
+  const el = (performance.now() - (G.MY.goneAt || 0)) / 1000;
+  return (
+    <Center>
+      <span className="banner">Thank you for answering the six questions.</span>
+      {gone
+        ? <>
+            {el < 3.6 && <div className="minis dissolving" style={{ "--el": el } as React.CSSProperties}>{(G.MY.keep || []).map((i: string) => <Mini key={i} id={i} />)}</div>}
+            <span className="bigsay">Your choices are gone.</span>
+          </>
+        : <>
+            <Spread ids={G.MY.ident} />
+            <button className="btn" type="button" id="dissolve" onClick={() => { G.MY.keep = [...G.MY.ident]; G.MY.ident = []; G.MY.f.dissolved = true; G.MY.goneAt = performance.now(); touch(); }}>Dissolve my choices</button>
+          </>}
+      <p className="hint">None of the choices, yours or anyone else's, are kept in any system.</p>
+    </Center>
+  );
+}
+
+function MsgWall() {
+  const m = allMsgs();
+  if (!m.length) return null;
+  const cols = ["yellow", "red", "green", "blue"];
+  return <div className="msgwall">{m.map((x: { text: string; name: string; company: string }, i: number) => <div key={i} className={`bubble ${cols[i % 4]}`}><p>{x.text}</p><b>{x.name} · {x.company}</b></div>)}</div>;
+}
+
+function End() {
+  const sent = !!G.MY.msgSent;
+  const [text, setText] = useState(G.MY.draft || "");
+  const send = () => { const v = text.trim(); if (!v) return; G.MY.msg = v.slice(0, 600); G.MY.msgSent = true; touch(); };
+  return (
+    <Center>
+      <h2 className="chtitle" style={{ fontSize: "1.4rem" }}>This is our last 3 minutes together</h2>
+      <Timeline until={G.SH.t0 + 180000} total={180} pre="Time for your message · " fmt="mmss" />
+      <Circle wide center={sent
+        ? <div className="msgcenter"><MsgWall /></div>
+        : <div className="balloon">
+            <label htmlFor="msg">How did you experience this Kick-off? How would you convince colleagues to do the same?</label>
+            <textarea className="msgbox" id="msg" maxLength={600} value={text} onChange={e => { setText(e.target.value); G.MY.draft = e.target.value; }} />
+            <small>By sending, you agree that iN-Clue may use your message.</small>
+            <button className="btn" type="button" id="sendmsg" onClick={send}>Send my message</button>
+          </div>} />
+      {sent ? <span className="meter">Your message is in the room. Thank you.</span> : <MsgWall />}
+    </Center>
+  );
+}
+
 export default function Participant() {
   const S = st();
   const body = (() => {
@@ -589,15 +819,23 @@ export default function Participant() {
       case "round": return <Round />;
       case "brief": return <Brief S={S} />;
       case "poll": return <Poll />;
+      case "swipe": return <Swipe />;
+      case "sort": return <Sort />;
+      case "common": return <Common S={S} />;
+      case "gallery": return <Gallery S={S} />;
+      case "missing": return <Missing />;
+      case "reflect": return <Reflect />;
+      case "post": return <Post />;
+      case "end": return <End />;
       default: return null;
     }
   })();
   if (G.SH.closed) {
     return <section className="screen"><Head where="Closed" /><div className="body"><div className="center"><span className="bigsay">The session is closed. Thank you.</span></div></div></section>;
   }
-  const duoCh = S.kind === "duo3" ? 3 : S.kind === "ifduo" ? 5 : 0;
+  const duoCh = S.kind === "duo3" ? 3 : S.kind === "ifduo" ? 5 : S.kind === "common" ? 4 : 0;
   const where = duoCh ? `Chapter ${duoCh} · Duo room` : CHNAME[S.ch];
-  const meta = duoCh ? `With ${person(partner(duoCh)).name}` : S.kind === "survey" ? "Six questions" : S.kind === "lineup" ? (G.SH.ph === "silent" ? "Silent line-up · microphones off" : "Check · talk and adjust") : S.kind === "welcome" ? "Before the session" : S.kind === "takeaway" ? "Reading moment" : "Main room · everyone";
+  const meta = duoCh ? `With ${person(partner(duoCh)).name}` : S.kind === "survey" ? "Six questions" : S.kind === "swipe" ? "Private · only you see this" : S.kind === "gallery" ? "Gallery · silent, no comments" : S.kind === "reflect" ? (G.SH.open ? "Reflection · microphones open" : "Reflection · everyone muted") : S.kind === "lineup" ? (G.SH.ph === "silent" ? "Silent line-up · microphones off" : "Check · talk and adjust") : S.kind === "welcome" ? "Before the session" : S.kind === "takeaway" ? "Reading moment" : "Main room · everyone";
   return (
     <section className="screen" aria-label="Participant screen" key={G.SH.i}>
       <Head where={where} meta={meta} />
