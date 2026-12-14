@@ -55,7 +55,7 @@ export function rowTarget(id: string): [number, number, number] {
   return [+(7 + c * (86 / Math.max(1, per - 1))).toFixed(2), r ? 86 : 66, 11];
 }
 
-export function Circle({ center, wide, each, row }: { center: ReactNode; wide?: boolean; each?: (id: string) => FaceOpts; row?: boolean }) {
+export function Circle({ center, wide, each, row, under }: { center: ReactNode; wide?: boolean; each?: (id: string) => FaceOpts; row?: boolean; under?: (id: string) => ReactNode }) {
   const ids = ["fac", ...everyone()];
   const n = ids.length;
   const instant = row && ROWDONE === G.SH.i;
@@ -67,11 +67,11 @@ export function Circle({ center, wide, each, row }: { center: ReactNode; wide?: 
     return () => clearTimeout(t);
   }, [row, go]);
   return (
-    <div className={`circle ${row ? "torow" : ""}`}>
+    <div className={`circle ${row ? "torow" : ""} ${under ? "tall" : ""}`}>
       {ids.map((id, i) => {
         const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
         const e = each ? each(id) : {};
-        let x = 50 + 41 * Math.cos(a), y = 50 + 39.5 * Math.sin(a), w: number | undefined = n > 9 ? 14 : undefined;
+        let x = 50 + 41 * Math.cos(a), y = 50 + (under ? 37 : 39.5) * Math.sin(a), w: number | undefined = n > 9 ? 14 : undefined;
         if (row && go) [x, y, w] = rowTarget(id);
         const style: CSSProperties = { left: `${x.toFixed(2)}%`, top: `${y.toFixed(2)}%` };
         if (w) style.width = `${w}%`;
@@ -79,6 +79,7 @@ export function Circle({ center, wide, each, row }: { center: ReactNode; wide?: 
         return (
           <div key={id} className={`seat ${e.away ? "away" : ""}`} style={style}>
             <Face id={id} o={e} />
+            {under && id !== "fac" && <div className="under">{under(id)}</div>}
           </div>
         );
       })}
@@ -142,13 +143,13 @@ export { CHNAME };
 const mmss = (s: number) => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
 /** Countdown bar. The shell's tick loop animates `.tlw[data-until]` and `[data-cu]` elements in place. */
-export function Timeline({ until, total, pre = "", fmt = "" }: { until: number; total: number; pre?: string; fmt?: "s" | "mmss" | "" }) {
-  const rem = (until - now()) / 1000;
+export function Timeline({ until, total, pre = "", fmt = "", red, full, sub = 0 }: { until: number; total: number; pre?: string; fmt?: "s" | "mmss" | ""; red?: boolean; full?: boolean; sub?: number }) {
+  const rem = (until - now()) / 1000 - sub;
   const pct = Math.max(0, Math.min(100, (rem / total) * 100));
   const label = pre + (fmt === "s" ? `${Math.ceil(Math.max(0, rem))} s` : fmt === "mmss" ? mmss(rem) : "");
   return (
-    <div className="tlw" data-until={until} data-total={total} data-sub={0} data-pre={pre} data-fmt={fmt}>
-      <div className="tl"><i style={{ width: `${pct}%` }} /></div>
+    <div className="tlw" data-until={until} data-total={total} data-sub={sub} data-pre={pre} data-fmt={fmt}>
+      <div className={`tl ${red ? "red" : ""}`}><i style={{ width: `${red && full ? 100 : pct}%` }} /></div>
       {(fmt || pre) && <span className="lbl">{label}</span>}
     </div>
   );
