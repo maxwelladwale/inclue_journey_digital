@@ -2,15 +2,15 @@ import { useState } from "react";
 import { G, touch, flag, everyone } from "../engine/state";
 import { st, CHNAME } from "../engine/steps";
 import { readyOf } from "../engine/actions";
-import { rowOrder, isOut, xOf } from "../engine/logic";
-import { person } from "../engine/state";
+import { rowOrder, isOut, xOf, partner, voteOf, answerTo, incomingReq } from "../engine/logic";
+import { person, F, condOf, identOf, wake, now, IDMAP } from "../engine/state";
 import { IMG, GIFTPDF } from "../content/images";
 import { saveBlob } from "../lib/download";
 import type { Step, StepKind } from "../engine/types";
-import { Circle, CImg, TextCard, Face, Spread, Head, BOX1, BOX19 } from "./parts";
+import { Circle, CImg, TextCard, Face, Spread, Head, BOX1, BOX19, Mini, MiniBtn, Timeline, Countdown, PartnerConds } from "./parts";
 
 /** Kinds rendered by React. Everything else is still drawn by the legacy renderer. */
-export const MIGRATED = new Set<StepKind>(["welcome", "noscreens", "card", "brieftext", "takeaway", "back", "follow", "gift", "row", "torow", "greet", "lineup"]);
+export const MIGRATED = new Set<StepKind>(["welcome", "noscreens", "card", "brieftext", "takeaway", "back", "follow", "gift", "row", "torow", "greet", "lineup", "thumbs", "duo3", "ifduo"]);
 
 const setFlag = (k: string) => { G.MY.f[k] = true; touch(); };
 const Center = ({ children }: { children: React.ReactNode }) => <div className="center">{children}</div>;
@@ -248,6 +248,178 @@ function Lineup({ S }: { S: Step }) {
   );
 }
 
+const THUMB_PATH = "M2 21h4V9H2v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z";
+const Thumb = ({ rot = 0 }: { rot?: number }) => <svg viewBox="0 0 24 24" aria-hidden="true" style={rot ? { transform: `rotate(${rot}deg)` } : undefined}><path d={THUMB_PATH} /></svg>;
+const THUMB_LABEL = { up: "up", mid: "middle", down: "down" } as const;
+
+function Thumbs() {
+  const ids = everyone();
+  const v = (id: string) => voteOf(id, 0) as keyof typeof THUMB_LABEL | undefined;
+  const opts = [["up", "Up", 0], ["mid", "In the middle", -90], ["down", "Down", 180]] as const;
+  return (
+    <Center>
+      <Circle
+        wide
+        each={id => (id === "fac" ? {} : { badge: v(id) ? THUMB_LABEL[v(id)!] : null, bc: v(id) === "down" ? "grey" : "" })}
+        center={<>
+          <h2 style={{ fontSize: "1.25rem" }}>What did you think of this Kick-off?</h2>
+          <div className="row-btns">
+            {opts.map(([x, l, rot]) => (
+              <button key={x} data-thumb={x} className={`btn thumbbtn ${G.MY.thumb === x ? "ok" : "ghost"}`} type="button" onClick={() => { G.MY.thumb = x; touch(); }}><Thumb rot={rot} />{l}</button>
+            ))}
+          </div>
+          <span className="meter">{(["up", "mid", "down"] as const).map(x => `${ids.filter(id => v(id) === x).length} ${x === "mid" ? "middle" : x}`).join(" · ")}</span>
+        </>}
+      />
+    </Center>
+  );
+}
+
+const Pair = ({ p, size = "lg" }: { p: string; size?: string }) => <div className={`faces ${size}`}><Face id={G.ME.id} /><Face id={p} /></div>;
+const Qbar = ({ k }: { k: string }) => <div className="qbar">{(F as Record<string, string>)[k]}</div>;
+const QTEXT = ["F23", "F25", "F27"];
+
+function Duo3() {
+  const d = G.SH.duo || ({} as NonNullable<typeof G.SH.duo>);
+  const p = partner(3);
+  const name = person(p).name;
+  const t = now();
+  if (d.ph === "checkin") {
+    return (
+      <Center>
+        <Pair p={p} />
+        <div className="minis"><b className="hint" style={{ width: "100%" }}>{name}'s conditions</b>{condOf(p).map((c: string) => <Mini key={c} id={c} />)}</div>
+        <p className="hint">You can only move on when you both respect each other's conditions.</p>
+        <button className="btn" type="button" id="respect" disabled={!!G.MY.f.respect} onClick={() => setFlag("respect")}>{G.MY.f.respect ? `Waiting for ${name}` : "I'll respect your conditions"}</button>
+      </Center>
+    );
+  }
+  if (d.ph === "recto") {
+    const k = "ready" + d.qn;
+    return (
+      <Center>
+        <CImg k={["F51", "F53", "F55"][d.qn - 1]} cls="md" />
+        <button className="btn" type="button" id="qready" disabled={!!G.MY.f[k]} onClick={() => setFlag(k)}>{G.MY.f[k] ? "Ready" : `Ready for the ${d.qn > 1 ? "next " : ""}question?`}</button>
+        <Timeline until={d.until} total={10} pre="The question appears in " fmt="s" />
+      </Center>
+    );
+  }
+  if (d.ph === "think") {
+    return (
+      <Center>
+        <Qbar k={QTEXT[d.qn - 1]} />
+        <span className="think">Think time · <Countdown until={d.until} /> s</span>
+        <p className="convnote">This is a real conversation. Feel free to ask questions, feel free not to answer, and keep an eye on the time.</p>
+        <Pair p={p} />
+      </Center>
+    );
+  }
+  if (d.ph === "q") {
+    const half = d.until - t <= 90000;
+    if (!half) wake(d.until - 90000);
+    return (
+      <Center>
+        <Qbar k={QTEXT[d.qn - 1]} />
+        <Timeline until={d.until} total={180} fmt="mmss" />
+        {half && <div className="say">Time to switch turns</div>}
+        <Pair p={p} />
+        <p className="convnote">Feel free to ask questions, feel free not to answer, and keep an eye on the time.</p>
+      </Center>
+    );
+  }
+  return (
+    <Center>
+      <Pair p={p} />
+      <span className="bigsay">Thank each other.</span>
+      <span className="meter">Back to the full room in <Countdown until={d.until} /> s</span>
+    </Center>
+  );
+}
+
+function IfDuo() {
+  const r = G.SH.ifr || ({} as NonNullable<typeof G.SH.ifr>);
+  const p = partner(5);
+  const name = person(p).name;
+  const t = now();
+  const byCol = (a: string[]) => a.filter(i => IDMAP[i].colour !== "yellow").sort((x, y) => (IDMAP[x].colour === "red" ? 0 : 1) - (IDMAP[y].colour === "red" ? 0 : 1) || IDMAP[x].number - IDMAP[y].number);
+  const theirs = byCol(identOf(p)), mine = byCol(identOf(G.ME.id));
+  if (r.ph === "arrive") {
+    return (
+      <Center>
+        <Pair p={p} />
+        <span className="banner">You are in the room with {name}. Say hello first.</span>
+        <button className="btn" type="button" id="showcards" onClick={() => setFlag("showcards")}>Show each other's cards</button>
+      </Center>
+    );
+  }
+  if (r.ph === "thanks") {
+    return (
+      <Center>
+        <Pair p={p} />
+        <span className="bigsay">Thank each other.</span>
+        <span className="meter">Back to the full room in <Countdown until={r.until} /> s</span>
+      </Center>
+    );
+  }
+  const asking = r.ph === "ask1" ? (G.PEER ? "host" : G.ME.id) : (G.PEER ? "guest" : p);
+  const meAsks = asking === G.ME.id;
+  const half = r.until - t <= 90000;
+  if (!half) wake(r.until - 90000);
+  const tl = <Timeline until={r.until} total={180} pre={meAsks ? "You ask · " : `${name} asks · `} fmt="mmss" />;
+  const halfway = half && <div className="say">Halfway</div>;
+  const note = <p className="convnote">It is a conversation: feel free to ask questions or to refuse them. Being quiet is also okay.</p>;
+  if (meAsks) {
+    const req = G.MY.req, ans = req ? answerTo(p, req) : null;
+    if (ans === "yes") {
+      return (
+        <Center>{tl}{halfway}<Pair p={p} />
+          <div className="sharecard"><MiniBtn id={req!.card} /><span className="hint">{name} shares about this card. Listen.</span></div>{note}
+        </Center>
+      );
+    }
+    return (
+      <Center>{tl}{halfway}<Pair p={p} size="sm" />
+        <b className="hint">{name}'s green and red cards</b>
+        <p className="hint">Choose one green or red card that intrigues you and ask <b>if</b> {name} wants to share how it affects daily life or work.</p>
+        {ans === "no" ? <span className="banner">{name} would rather you choose another card. That's fine.</span> : req && !ans ? <span className="banner">Request sent…</span> : null}
+        <div className="minis">
+          {theirs.length
+            ? theirs.map(i => (
+                <MiniBtn key={i} id={i} dim={ans === "no" && req!.card === i}
+                  onClick={req && !ans ? undefined : () => { const n = (G.MY.req ? G.MY.req.n : 0) + 1; G.MY.req = { card: i, n, t: now() }; touch(); }} />
+              ))
+            : <p className="hint">{name} has no green or red cards.</p>}
+        </div>
+        {note}
+      </Center>
+    );
+  }
+  const inc = incomingReq(p, r);
+  if (G.MY.ans && G.MY.ans.ans === "yes" && inc && G.MY.ans.n === inc.n) {
+    return (
+      <Center>{tl}{halfway}<Pair p={p} />
+        <div className="sharecard"><MiniBtn id={inc.card} /><span className="hint">You share about this card. Take your time.</span></div>{note}
+      </Center>
+    );
+  }
+  const answer = (a: "yes" | "no") => () => { G.MY.ans = { n: inc!.n, ans: a }; touch(); };
+  return (
+    <Center>{tl}{halfway}<Pair p={p} size="sm" />
+      {inc && !(G.MY.ans && G.MY.ans.n === inc.n)
+        ? <div className="req"><b>{name} asks: would you like to share about this card?</b><MiniBtn id={inc.card} />
+            <div className="row-btns">
+              <button className="btn ok" type="button" id="ifyes" onClick={answer("yes")}>Yes</button>
+              <button className="btn ghost" style={{ color: "#1b1b1b", borderColor: "#bbb" }} type="button" id="ifno" onClick={answer("no")}>Choose another card</button>
+            </div></div>
+        : G.MY.ans ? <span className="banner">{G.MY.ans.ans === "yes" ? "You are sharing. Take your time." : "You asked for another card."}</span>
+        : <p className="hint">{name} is looking at your green and red cards.</p>}
+      <b className="hint">Your green and red cards</b>
+      <div className="minis">{mine.map(i => <Mini key={i} id={i} />)}</div>
+      {note}
+    </Center>
+  );
+}
+
 export default function Participant() {
   const S = st();
   const body = (() => {
@@ -264,17 +436,22 @@ export default function Participant() {
       case "torow": return <ToRow />;
       case "greet": return <Greet />;
       case "lineup": return <Lineup S={S} />;
+      case "thumbs": return <Thumbs />;
+      case "duo3": return <Duo3 />;
+      case "ifduo": return <IfDuo />;
       default: return null;
     }
   })();
   if (G.SH.closed) {
     return <section className="screen"><Head where="Closed" /><div className="body"><div className="center"><span className="bigsay">The session is closed. Thank you.</span></div></div></section>;
   }
-  const meta = S.kind === "lineup" ? (G.SH.ph === "silent" ? "Silent line-up · microphones off" : "Check · talk and adjust") : S.kind === "welcome" ? "Before the session" : S.kind === "takeaway" ? "Reading moment" : "Main room · everyone";
+  const duoCh = S.kind === "duo3" ? 3 : S.kind === "ifduo" ? 5 : 0;
+  const where = duoCh ? `Chapter ${duoCh} · Duo room` : CHNAME[S.ch];
+  const meta = duoCh ? `With ${person(partner(duoCh)).name}` : S.kind === "lineup" ? (G.SH.ph === "silent" ? "Silent line-up · microphones off" : "Check · talk and adjust") : S.kind === "welcome" ? "Before the session" : S.kind === "takeaway" ? "Reading moment" : "Main room · everyone";
   return (
     <section className="screen" aria-label="Participant screen" key={G.SH.i}>
-      <Head where={CHNAME[S.ch]} meta={meta} />
-      <div className="body enter">{body}</div>
+      <Head where={where} meta={meta} />
+      <div className="body enter">{duoCh > 0 && <PartnerConds p={partner(duoCh)} />}{body}</div>
     </section>
   );
 }

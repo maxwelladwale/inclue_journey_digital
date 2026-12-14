@@ -32,8 +32,8 @@ await host.ev(`document.querySelector('#next').click()`); await sleep(1500);
 console.log("after host next → host:", await step(host), "| guest:", await step(guest));
 const room = t => t.ev(`window.__kv.adapter?.room`);
 const counts = t => t.ev(`[document.querySelectorAll('.face video').length, document.querySelectorAll('.vtile video').length, [...document.querySelectorAll('.face video')].filter(v=>!v.paused&&v.readyState>1).length].join('/')`);
-await host.ev(`document.querySelector('#journey [data-ch="1"]').click()`); await sleep(800);
-for (let i = 0; i < 14; i++) {
+await host.ev(`document.querySelector('#journey [data-ch="${process.env.CH||1}"]').click()`); await sleep(800);
+for (let i = 0; i < +(process.env.N||14); i++) {
   await sleep(1300);
   console.log((await host.ev(`document.querySelector('#stepname').textContent.slice(0,28)`)), "| room", await room(host), await room(guest), "| face/strip/playing host:", await counts(host), "guest:", await counts(guest));
   await host.ev(`(()=>{const n=document.querySelector('#next'); if(n&&!n.disabled) n.click(); else document.querySelectorAll('#factions button').forEach(b=>b.click());})()`);
