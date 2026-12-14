@@ -112,3 +112,8 @@ export function xOf(id){ const d = pd(id); if (d){ const x = d.x && d.x[G.SH.i];
   const bucket = 2500, b = Math.floor(now() / bucket); wake((b + 1) * bucket);
   const k = Math.min(1, (now() - G.SH.qT) / 25000); return start + (truth - start) * k + (1 - k) * (hsh(id + "n" + b) - .5) * .4; }
 export function rowOrder(){ return everyone().filter(id => !isOut(id)).sort((a, b) => xOf(a) - xOf(b)); }
+
+export function answerTo(p, req){ const d = pd(p); if (d) return d.ans && d.ans.n === req.n ? d.ans.ans : null; return fakeDone(p, "ans" + req.n, 2, 4, req.t) ? (req.n === 1 ? "no" : "yes") : null; }
+export function incomingReq(p, r){ const d = pd(p); if (d) return d.req || null; const mine = identOf(G.ME.id).filter(i => IDMAP[i].colour !== "yellow"); if (!mine.length) return null;
+  return fakeDone(p, "ask", 6, 12, r.t) ? {card: mine[Math.floor(hsh(p + "ask") * mine.length)], n:1} : null; }
+

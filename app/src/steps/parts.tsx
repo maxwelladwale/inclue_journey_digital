@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { video } from "../video";
 import { liveFor } from "../video/live";
-import { G, everyone, person, IDMAP, CMAP } from "../engine/state";
+import { G, everyone, person, IDMAP, CMAP, now, condOf } from "../engine/state";
 import { rowOrder } from "../engine/logic";
 import { st, CHNAME } from "../engine/steps";
 import { IMG } from "../content/images";
@@ -138,3 +138,34 @@ export function Head({ where, meta }: { where: string; meta?: string }) {
 }
 
 export { CHNAME };
+
+const mmss = (s: number) => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+
+/** Countdown bar. The shell's tick loop animates `.tlw[data-until]` and `[data-cu]` elements in place. */
+export function Timeline({ until, total, pre = "", fmt = "" }: { until: number; total: number; pre?: string; fmt?: "s" | "mmss" | "" }) {
+  const rem = (until - now()) / 1000;
+  const pct = Math.max(0, Math.min(100, (rem / total) * 100));
+  const label = pre + (fmt === "s" ? `${Math.ceil(Math.max(0, rem))} s` : fmt === "mmss" ? mmss(rem) : "");
+  return (
+    <div className="tlw" data-until={until} data-total={total} data-sub={0} data-pre={pre} data-fmt={fmt}>
+      <div className="tl"><i style={{ width: `${pct}%` }} /></div>
+      {(fmt || pre) && <span className="lbl">{label}</span>}
+    </div>
+  );
+}
+
+export const Countdown = ({ until }: { until: number }) => <span data-cu={until}>{Math.ceil(Math.max(0, (until - now()) / 1000))}</span>;
+
+export function MiniBtn({ id, onClick, dim }: { id: string; onClick?: () => void; dim?: boolean }) {
+  const c = IDMAP[id] || CMAP[id];
+  const cls = `mini ${c.colour} ${dim ? "dim" : ""}`;
+  return onClick
+    ? <button type="button" data-pick={id} className={cls} onClick={onClick}>{c.text}</button>
+    : <div className={cls}>{c.text}</div>;
+}
+
+export function PartnerConds({ p }: { p: string }) {
+  const c = condOf(p) || [];
+  if (!c.length) return null;
+  return <aside className="mycond" aria-label={`Conversation conditions of ${person(p).name}`}><b>{person(p).name}'s conditions</b>{c.map((x: string) => <Mini key={x} id={x} />)}</aside>;
+}
