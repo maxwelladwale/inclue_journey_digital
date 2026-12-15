@@ -149,7 +149,7 @@ export function Head({ where, meta }: { where: string; meta?: string }) {
 
 export { CHNAME };
 
-const mmss = (s: number) => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+export const mmss = (s: number) => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
 /** Countdown bar. The shell's tick loop animates `.tlw[data-until]` and `[data-cu]` elements in place. */
 export function Timeline({ until, total, pre = "", fmt = "", red, full, sub = 0 }: { until: number; total: number; pre?: string; fmt?: "s" | "mmss" | ""; red?: boolean; full?: boolean; sub?: number }) {

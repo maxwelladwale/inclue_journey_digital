@@ -9,7 +9,6 @@ import { saveBlob } from "../lib/download";
 import type { Step } from "../engine/types";
 import { Circle, CImg, TextCard, Face, Spread, Head, BOX1, BOX19, Mini, MiniBtn, Timeline, Countdown, PartnerConds } from "./parts";
 
-/** Kinds rendered by React. Everything else is still drawn by the legacy renderer. */
 
 const setFlag = (k: string) => { G.MY.f[k] = true; touch(); };
 const Center = ({ children }: { children: React.ReactNode }) => <div className="center">{children}</div>;

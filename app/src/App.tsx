@@ -1,5 +1,7 @@
-import { useEffect, useLayoutEffect } from "react";
-import { G, owner, hooks } from "./engine/state";
+import { useEffect } from "react";
+import { G, owner } from "./engine/state";
+import { startClock } from "./engine/clock";
+import Console from "./shell/Console";
 import Participant from "./steps/Participant";
 import { useStore, ui } from "./engine/store";
 import { footnote } from "./engine/session";
@@ -13,11 +15,9 @@ export default function App() {
   useEffect(() => {
     if (booted) return;
     booted = true;
-    import("./legacy/prototype"); // starts the legacy render loop
+    startClock();
   }, []);
   const mode = G.MODE;
-  // The facilitator console is still drawn by the legacy script into #con; redraw it when the layout changes.
-  useLayoutEffect(() => { if (mode) hooks.render(); }, [mode]);
   const wide = !!mode && owner() && ui.VIEW === "b";
   return (
     <div className={"wrap" + (wide ? " wide" : "")} id="wrap">
@@ -26,7 +26,7 @@ export default function App() {
       {!mode ? <main><StartScreen /></main> : (
         <main id="main" key="react">
           {wide ? (
-            <div className="dual"><div id="con" /><div id="par"><Participant /></div></div>
+            <div className="dual"><div id="con"><Console /></div><div id="par"><Participant /></div></div>
           ) : <Participant />}
         </main>
       )}
