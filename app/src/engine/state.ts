@@ -10,7 +10,7 @@ export const hooks: { publish: () => void; render: () => void; sync: () => void 
 export const G: GState = {
   MODE: null,
   ME: { id: "me", name: "Sofia", hue: "#7C5CC4" },
-  PEER: null, skew: 0,
+  PEERS: [], skew: 0,
   FAKES: [],
   SIZE: 8,
   SPEED: 10, simNow: Date.now(), lastPerf: performance.now(), nextFake: Infinity,
@@ -32,8 +32,11 @@ export function hsh(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ 
 export const ALLFAKES = [{id:"marc",name:"Marc",hue:"#2F7BB6"},{id:"aicha",name:"Aïcha",hue:"#C2558A"},{id:"wei",name:"Wei",hue:"#2F9C8F"},{id:"joana",name:"Joana",hue:"#C77B2A"},{id:"pieter",name:"Pieter",hue:"#5A7A2E"},{id:"lina",name:"Lina",hue:"#A2453A"},{id:"tomas",name:"Tomás",hue:"#4B5BB0"}];
 G.FAKES = ALLFAKES;
 
-export const people = () => [G.ME, ...(G.PEER ? [G.PEER] : []), ...G.FAKES];
-export function facPerson(){ if (G.MODE === "host") return {id:"fac", name:G.ME.name + " · facilitator", hue:G.ME.hue}; if (G.MODE === "guest" && G.PEER) return {id:"fac", name:G.PEER.name + " · facilitator", hue:G.PEER.hue}; return {id:"fac", name:"Alan · facilitator", hue:"#3B4A9A"}; }
+export const people = () => [G.ME, ...G.PEERS, ...G.FAKES];
+/** Live modes seat the room at 8: simulated colleagues fill whatever the real people leave empty. */
+export function refillFakes(){ G.FAKES = ALLFAKES.slice(0, Math.max(0, 8 - 1 - G.PEERS.length)); }
+export const isReal = id => id === G.ME.id || G.PEERS.some(p => p.id === id);
+export function facPerson(){ if (G.MODE === "host") return {id:"fac", name:G.ME.name + " · facilitator", hue:G.ME.hue}; const h = G.MODE === "guest" ? G.PEERS.find(p => p.id === "host") : null; if (h) return {id:"fac", name:h.name + " · facilitator", hue:h.hue}; return {id:"fac", name:"Alan · facilitator", hue:"#3B4A9A"}; }
 export const person = id => id === "fac" ? facPerson() : (people().find(p => p.id === id) || {id, name:"Someone", hue:"#555"});
 export const isFake = id => G.FAKES.some(f => f.id === id);
 export const R = rng(7);
@@ -55,7 +58,7 @@ export function wake(t){ if (t > now() && t < G.nextFake) G.nextFake = t; }
 
 
 export function touch(){ G.MYv++; hooks.publish(); hooks.sync(); }
-export const pd = id => id === G.ME.id ? G.MY : (G.PEER && id === G.PEER.id ? G.PEERD : null);
+export const pd = id => id === G.ME.id ? G.MY : (G.PEERS.some(p => p.id === id) ? (G.PEERD[id] || {}) : null);
 export function flag(id, key, lo = 1, hi = 6, base?: number){ const d = pd(id); if (d) return !!(d.f && d.fi === G.SH.i && d.f[key]); return fakeDone(id, key, lo, hi, base ?? G.SH.t0); }
 export function condOf(id){ const d = pd(id); if (d) return d.cond || []; return FCOND[id]; }
 export function identOf(id){ const d = pd(id); if (d) return d.ident || []; return FIDN[id]; }

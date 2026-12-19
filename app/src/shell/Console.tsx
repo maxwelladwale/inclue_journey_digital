@@ -113,7 +113,7 @@ export default function Console() {
         <div className="people">
           {everyone().map(id => {
             const [tx, ok] = statusOf(id);
-            return <div key={id} className="person"><span>{person(id).name}{id === G.ME.id ? " (you)" : ""}{G.PEER && id === G.PEER.id ? " · live" : ""}</span><span className={`st ${ok ? "ok" : ""}`}>{tx}</span></div>;
+            return <div key={id} className="person"><span>{person(id).name}{id === G.ME.id ? " (you)" : ""}{G.PEERS.some(q => q.id === id) ? " · live" : ""}</span><span className={`st ${ok ? "ok" : ""}`}>{tx}</span></div>;
           })}
         </div>
         <p className="note">You see progress, never which identity cards someone takes.</p>

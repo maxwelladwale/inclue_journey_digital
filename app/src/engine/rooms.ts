@@ -1,4 +1,5 @@
 import { G } from "./state";
+import { duoRoomNo } from "./logic";
 import { st } from "./steps";
 import { notify } from "./store";
 import { video, roomFor } from "../video";
@@ -8,7 +9,9 @@ const DUO_KINDS = new Set(["duo3", "ifduo"]);
 
 /** The breakout room this person should be in right now, or null for the main room. */
 export function breakoutWanted(): string | null {
-  return G.PEER && DUO_KINDS.has(st().kind) ? roomFor("duo-1", video.code) : null;
+  if (!DUO_KINDS.has(st().kind)) return null;
+  const n = duoRoomNo(st().kind === "duo3" ? 3 : 5);
+  return n ? roomFor(`duo-${n}`, video.code) : null;
 }
 
 let moving = false;

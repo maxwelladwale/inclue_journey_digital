@@ -3,8 +3,41 @@ import { G, hooks, F, COND, IDN, IDMAP, CMAP, FCOND, FIDN, rng, hsh, people, per
 import { STEPS, st, CHNAME, TONE, scriptOf, SAY, LINEUPS } from "./steps";
 /* duo partners: in the live test the two real people meet in chapters 3 and 5; chapter 4 uses a simulated partner so 4 and 5 never repeat */
 export const FDUOS = {3:["wei","marc","aicha","joana","pieter","lina","tomas"],4:["joana","marc","lina","aicha","tomas","wei","pieter"],5:["tomas","marc","pieter","aicha","lina","wei","joana"]};
-export function partner(ch){ if (G.PEER && ch !== 4) return G.PEER.id; if (G.PEER && ch === 4) return "joana"; return FDUOS[ch][0]; }
-export function rooms(ch){ const p = partner(ch); const rest = people().map(x => x.id).filter(x => x !== G.ME.id && x !== p); const out = [[G.ME.id, p]]; for (let i = 0; i < rest.length; i += 2) out.push(rest.slice(i, i + 2)); return out; }
+/** Everyone who is really here, in an order every browser agrees on. */
+const realIds = () => [G.ME.id, ...G.PEERS.map(p => p.id)].sort();
+
+/** The duo rooms for chapter 3 or 5, identical in every browser: real people are paired first (chapter 5 shifts the order so they meet someone new), a leftover person gets a simulated partner, and simulated colleagues pair among themselves. */
+export function pairs(ch){
+  const real = realIds(), rot = ch === 5 && real.length > 2 ? 1 : 0;
+  const all = real.slice(rot).concat(real.slice(0, rot));
+  const fakes = G.FAKES.map(f => f.id);
+  if (all.length % 2 && fakes.length) all.push(fakes.shift());
+  const out = [];
+  for (const list of [all, fakes]) for (let i = 0; i < list.length; i += 2) out.push(list.slice(i, i + 2));
+  return out;
+}
+/** The simulated colleague who is your partner in chapter 4 (real people never see each other's identity cards). */
+const ch4Fake = () => (G.FAKES.find(f => f.id === "joana") || G.FAKES[0] || {}).id;
+export function partner(ch){
+  if (!G.PEERS.length) return FDUOS[ch][0];
+  if (ch === 4 && ch4Fake()) return ch4Fake();
+  const mine = pairs(ch === 4 ? 3 : ch).find(x => x.includes(G.ME.id));
+  return mine ? (mine.find(x => x !== G.ME.id) || FDUOS[ch][0]) : FDUOS[ch][0];
+}
+/** Index (1-based) of my duo room among all rooms, the same number for both people in it; null if my partner is simulated. */
+export function duoRoomNo(ch){
+  const p = partner(ch);
+  if (!G.PEERS.some(x => x.id === p)) return null;
+  return pairs(ch).findIndex(x => x.includes(G.ME.id)) + 1;
+}
+/** Which of the two in my pair asks first in chapter 5 (the same answer in both browsers). */
+export function firstAsker(){ const pr = pairs(5).find(x => x.includes(G.ME.id)); return pr ? pr[0] : G.ME.id; }
+export function rooms(ch){
+  if (!G.PEERS.length){ const p = partner(ch); const rest = people().map(x => x.id).filter(x => x !== G.ME.id && x !== p); const out = [[G.ME.id, p]]; for (let i = 0; i < rest.length; i += 2) out.push(rest.slice(i, i + 2)); return out; }
+  if (ch === 4){ const p = partner(4); const rest = people().map(x => x.id).filter(x => x !== G.ME.id && x !== p); const out = [[G.ME.id, p]]; for (let i = 0; i < rest.length; i += 2) out.push(rest.slice(i, i + 2)); return out; }
+  const all = pairs(ch), mine = all.find(x => x.includes(G.ME.id));
+  return [mine || [G.ME.id], ...all.filter(x => x !== mine)];
+}
 
 /* ---------------- step changes (owner) ---------------- */
 export function goStep(i){
@@ -119,4 +152,4 @@ export function incomingReq(p, r){ const d = pd(p); if (d) return d.req || null;
 
 
 export const COMPANY = "Demo company";
-export function allMsgs(){ const out = []; if (G.MY.msg) out.push({name:G.ME.name, company:COMPANY, text:G.MY.msg}); if (G.PEERD && G.PEERD.msg) out.push({name:G.PEER ? G.PEER.name : "Guest", company:COMPANY, text:G.PEERD.msg}); return out; }
+export function allMsgs(){ const out = []; if (G.MY.msg) out.push({name:G.ME.name, company:COMPANY, text:G.MY.msg}); for (const p of G.PEERS){ const d = G.PEERD[p.id]; if (d && d.msg) out.push({name:p.name, company:COMPANY, text:d.msg}); } return out; }

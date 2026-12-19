@@ -32,7 +32,7 @@ export function Face({ id, o = {} }: { id: string; o?: FaceOpts }) {
   const live = liveFor(id);
   const p = live ? { ...sim, name: live.name } : sim;
   const me = id === G.ME.id;
-  const real = (G.PEER && id === G.PEER.id) || !!live;
+  const real = G.PEERS.some((q: { id: string }) => q.id === id) || !!live;
   return (
     <div className={`face ${me ? "me" : ""} ${o.hi || live?.speaking ? "hi" : ""} ${o.drag ? "drag" : ""}`} data-id={id} style={{ background: `linear-gradient(140deg, ${p.hue}, ${p.hue}99)` }} {...o.on}>
       {live?.cam ? <VideoEl key={live.identity} identity={live.identity} local={live.local} /> : <span className="ini">{p.name.slice(0, 1)}</span>}
