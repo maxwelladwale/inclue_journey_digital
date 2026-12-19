@@ -9,6 +9,7 @@ export default function StartScreen() {
   const [name, setName] = useState<string>(G.ME.name);
   const [size, setSize] = useState(8);
   const [cam, setCam] = useState(false);
+  const [facMe, setFacMe] = useState(false);
   useStore();
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -18,7 +19,7 @@ export default function StartScreen() {
     await startVideo(roomFor("main", code), name.trim() || G.ME.name, code);
     setBusy(false);
     if (mode !== "solo" && !video.adapter) return; // live test needs video; the error shows below
-    startSession(mode, name, size);
+    startSession(mode, name, size, facMe);
     if (mode !== "solo") startSync();
   };
   return (
@@ -47,6 +48,7 @@ export default function StartScreen() {
           </div>
           <p>You see the facilitator console and a participant screen side by side, and you take part as a participant. Seven simulated colleagues join you.</p>
           <label className="setting"><input type="checkbox" id="usecam" checked={cam} onChange={e => setCam(e.target.checked)} /> Use my camera and microphone. Other people who open this page and do the same take the place of simulated colleagues.</label>
+          {cam && <label className="setting"><input type="checkbox" id="facme" checked={facMe} onChange={e => setFacMe(e.target.checked)} /> I present as the facilitator: my video fills the facilitator tile, not my participant tile.</label>}
           <button className="pbtn" type="button" id="m-solo" disabled={busy} onClick={() => begin("solo")}>Start alone</button>
         </div>
         <div className="opt">

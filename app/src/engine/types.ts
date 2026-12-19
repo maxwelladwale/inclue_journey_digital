@@ -112,6 +112,8 @@ export interface GState {
   skew: number;
   FAKES: Person[];
   SIZE: number;
+  /** Solo mode with camera: my own video fills the facilitator tile instead of my participant tile. */
+  FACME: boolean;
   SPEED: number; simNow: number; lastPerf: number; nextFake: number;
   MY: MyState; MYv: number; PEERD: Record<string, Partial<MyState>>; peerV: number;
   SH: SessionState;
