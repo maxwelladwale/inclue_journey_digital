@@ -30,7 +30,7 @@ export function VideoEl({ identity }: { identity: string; local?: boolean }) {
 export function Face({ id, o = {} }: { id: string; o?: FaceOpts }) {
   const sim = person(id);
   const live = liveFor(id);
-  const p = live ? { ...sim, name: live.name } : sim;
+  const p = live ? { ...sim, name: id === "fac" ? `${live.name} · facilitator` : live.name } : sim;
   const me = id === G.ME.id;
   const real = G.PEERS.some((q: { id: string }) => q.id === id) || !!live;
   return (

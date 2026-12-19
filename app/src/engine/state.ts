@@ -10,7 +10,7 @@ export const hooks: { publish: () => void; render: () => void; sync: () => void 
 export const G: GState = {
   MODE: null,
   ME: { id: "me", name: "Sofia", hue: "#7C5CC4" },
-  PEERS: [], skew: 0,
+  PEERS: [], skew: 0, FACME: false,
   FAKES: [],
   SIZE: 8,
   SPEED: 10, simNow: Date.now(), lastPerf: performance.now(), nextFake: Infinity,
