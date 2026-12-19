@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { G, touch, flag, everyone } from "../engine/state";
 import { st, CHNAME } from "../engine/steps";
 import { readyOf } from "../engine/actions";
-import { rowOrder, isOut, xOf, partner, voteOf, answerTo, incomingReq, surveyDone, raisedHand, pickOf, pickSet, allMsgs } from "../engine/logic";
+import { rowOrder, isOut, xOf, partner, voteOf, answerTo, incomingReq, surveyDone, raisedHand, pickOf, pickSet, allMsgs, firstAsker } from "../engine/logic";
 import { person, F, condOf, identOf, wake, now, IDMAP, CMAP, COND, IDN } from "../engine/state";
 import { IMG, GIFTPDF } from "../content/images";
 import { saveBlob } from "../lib/download";
@@ -359,7 +359,8 @@ function IfDuo() {
       </Center>
     );
   }
-  const asking = r.ph === "ask1" ? (G.PEER ? "host" : G.ME.id) : (G.PEER ? "guest" : p);
+  const first = G.PEERS.some((q: { id: string }) => q.id === p) ? firstAsker() : G.ME.id;
+  const asking = r.ph === "ask1" ? first : p === first ? G.ME.id : p;
   const meAsks = asking === G.ME.id;
   const half = r.until - t <= 90000;
   if (!half) wake(r.until - 90000);

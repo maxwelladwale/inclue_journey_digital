@@ -9,13 +9,19 @@ import type { ChapterId } from "../engine/types";
 
 const CHAPTERS: ChapterId[] = ["L", "1", "2", "3", "4", "5", "6", "C"];
 
+const liveStatus = (mode: "host" | "guest") => {
+  const n = G.PEERS.length;
+  if (mode === "host") return n ? `${n} ${n === 1 ? "guest" : "guests"} connected` : "Waiting for guests…";
+  return G.PEERS.some((p: { id: string }) => p.id === "host") ? `Following the session leader · ${n + 1} people live` : "Waiting for the session leader…";
+};
+
 export function TopBar() {
   const mode = G.MODE;
   return (
     <div className="topbar">
       <div className="brand">
         <b>iN-Clue Kick-off Digital · prototype 8</b>
-        <span id="sub">{subtitle(mode)}{mode === "host" || mode === "guest" ? " · " + (G.PEER ? (mode === "host" ? "Guest connected" : "Following the session leader") : (mode === "host" ? "Waiting for the guest…" : "Waiting for the session leader…")) : ""}</span>
+        <span id="sub">{subtitle(mode)}{mode === "host" || mode === "guest" ? " · " + liveStatus(mode) : ""}</span>
       </div>
       <div className="controls" id="topctl" hidden={!mode}>
         <div className="seg" role="group" aria-label="View" id="viewseg" hidden={mode === "guest"}>

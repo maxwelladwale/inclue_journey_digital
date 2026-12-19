@@ -106,13 +106,14 @@ export interface SessionState {
 export interface GState {
   MODE: Mode | null;
   ME: Person;
-  PEER: (Person & { identity?: string }) | null;
+  /** The other real people in the room (leader and guests), keyed by their own Person id. */
+  PEERS: Array<Person & { identity?: string }>;
   /** Guest only: host clock minus own clock, so timers agree. */
   skew: number;
   FAKES: Person[];
   SIZE: number;
   SPEED: number; simNow: number; lastPerf: number; nextFake: number;
-  MY: MyState; MYv: number; PEERD: Partial<MyState>; peerV: number;
+  MY: MyState; MYv: number; PEERD: Record<string, Partial<MyState>>; peerV: number;
   SH: SessionState;
   lastStepSeen: number;
 }
