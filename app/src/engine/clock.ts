@@ -1,4 +1,3 @@
-// @ts-nocheck
 // The session clock: advances simulated time, runs the owner reducer and wakes the React store.
 import { G, hooks, now, touch, owner } from "./state";
 import { st } from "./steps";
@@ -32,17 +31,17 @@ function tick() {
 }
 
 function updateTimers() {
-  document.querySelectorAll(".tlw[data-until]").forEach(w => {
-    const rem = (+w.dataset.until - now()) / 1000 - +w.dataset.sub;
+  document.querySelectorAll<HTMLElement>(".tlw[data-until]").forEach(w => {
+    const rem = (+(w.dataset.until ?? 0) - now()) / 1000 - +(w.dataset.sub ?? 0);
     const i = w.querySelector("i"), red = !!w.querySelector(".tl.red");
-    if (i && (!red || rem > 0)) i.style.width = Math.max(0, Math.min(100, (rem / +w.dataset.total) * 100)) + "%";
+    if (i && (!red || rem > 0)) i.style.width = Math.max(0, Math.min(100, (rem / +(w.dataset.total ?? 1)) * 100)) + "%";
     const l = w.querySelector(".lbl");
     if (l && w.dataset.fmt) {
       const pre = w.dataset.pre || "", r = Math.max(0, Math.ceil(rem));
       l.textContent = pre + (w.dataset.fmt === "s" ? r + " s" : Math.floor(r / 60) + ":" + String(r % 60).padStart(2, "0"));
     }
   });
-  document.querySelectorAll("[data-cu]").forEach(e => { e.textContent = Math.ceil(Math.max(0, (+e.dataset.cu - now()) / 1000)); });
+  document.querySelectorAll<HTMLElement>("[data-cu]").forEach(e => { e.textContent = String(Math.ceil(Math.max(0, (+(e.dataset.cu ?? 0) - now()) / 1000))); });
   // the console shows live timers and progress: refresh it about once a second
   if (owner() && ui.VIEW === "b" && performance.now() - lastConsole > 1000) { lastConsole = performance.now(); notify(); }
 }

@@ -1,7 +1,6 @@
-// @ts-nocheck
 // Session state container, people, simulated-time clock, per-participant data and selectors. Lifted from the prototype; typed incrementally.
 import data from "../content/data.json";
-import type { GState } from "./types";
+import type { GState, Person, MyState, SessionState } from "./types";
 const DATA = data;
 
 export const hooks: { publish: () => void; render: () => void; sync: () => void } = { publish: () => {}, render: () => {}, sync: () => {} };
@@ -21,10 +20,10 @@ export const G: GState = {
 };
 export const F = Object.fromEntries(DATA.scenario_cards.map(c => [c.id, c.text]));
 export const COND = DATA.conversation_cards, IDN = DATA.identity_cards;
-export const IDMAP = Object.fromEntries(IDN.map(c => [c.id, c])), CMAP = Object.fromEntries(COND.map(c => [c.id, c]));
+export const IDMAP: Record<string, (typeof IDN)[number]> = Object.fromEntries(IDN.map(c => [c.id, c])), CMAP: Record<string, (typeof COND)[number]> = Object.fromEntries(COND.map(c => [c.id, c]));
 export const CODE = "4821";
-export function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-export function hsh(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100000) / 100000; }
+export function rng(seed: number){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+export function hsh(s: string){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100000) / 100000; }
 
 /* ---------------- people ---------------- */
 
@@ -35,12 +34,12 @@ G.FAKES = ALLFAKES;
 export const people = () => [G.ME, ...G.PEERS, ...G.FAKES];
 /** Live modes seat the room at 8: simulated colleagues fill whatever the real people leave empty. */
 export function refillFakes(){ G.FAKES = ALLFAKES.slice(0, Math.max(0, 8 - 1 - G.PEERS.length)); }
-export const isReal = id => id === G.ME.id || G.PEERS.some(p => p.id === id);
+export const isReal = (id: string) => id === G.ME.id || G.PEERS.some(p => p.id === id);
 export function facPerson(){ if (G.MODE === "host") return {id:"fac", name:G.ME.name + " · facilitator", hue:G.ME.hue}; const h = G.MODE === "guest" ? G.PEERS.find(p => p.id === "host") : null; if (h) return {id:"fac", name:h.name + " · facilitator", hue:h.hue}; return {id:"fac", name:"Alan · facilitator", hue:"#3B4A9A"}; }
-export const person = id => id === "fac" ? facPerson() : (people().find(p => p.id === id) || {id, name:"Someone", hue:"#555"});
-export const isFake = id => G.FAKES.some(f => f.id === id);
+export const person = (id: string): Person => id === "fac" ? facPerson() : (people().find(p => p.id === id) || {id, name:"Someone", hue:"#555"});
+export const isFake = (id: string) => G.FAKES.some(f => f.id === id);
 export const R = rng(7);
-export const FCOND = {}, FIDN = {};
+export const FCOND: Record<string, string[]> = {}, FIDN: Record<string, string[]> = {};
 export const RARE = new Set(["I63","I40","I31","I10","I49","I07","I19","I22","I03","I14","I55","I68","I25","I42"]);
 export const EXTRAFAKES = [{id:"noor",name:"Noor",hue:"#8A5A9E"},{id:"kofi",name:"Kofi",hue:"#B0702F"},{id:"elif",name:"Elif",hue:"#2E7F7A"},{id:"mateo",name:"Mateo",hue:"#6D6F2A"}];
 
@@ -50,21 +49,21 @@ export const EXTRAFAKES = [{id:"noor",name:"Noor",hue:"#8A5A9E"},{id:"kofi",name
 
 export const now = () => G.MODE === "solo" ? G.simNow : Date.now() + (G.MODE === "guest" ? G.skew : 0);
 
-export function fakeAt(id, key, lo, hi, base){ return base + (lo + hsh(id + "|" + key) * (hi - lo)) * 1000; }
-export function fakeDone(id, key, lo, hi, base){ const t = fakeAt(id, key, lo, hi, base); if (now() < t){ if (t < G.nextFake) G.nextFake = t; return false; } return true; }
-export function wake(t){ if (t > now() && t < G.nextFake) G.nextFake = t; }
+export function fakeAt(id: string, key: string, lo: number, hi: number, base: number){ return base + (lo + hsh(id + "|" + key) * (hi - lo)) * 1000; }
+export function fakeDone(id: string, key: string, lo: number, hi: number, base: number){ const t = fakeAt(id, key, lo, hi, base); if (now() < t){ if (t < G.nextFake) G.nextFake = t; return false; } return true; }
+export function wake(t: number){ if (t > now() && t < G.nextFake) G.nextFake = t; }
 
 /* ---------------- my data ---------------- */
 
 
 export function touch(){ G.MYv++; hooks.publish(); hooks.sync(); }
-export const pd = id => id === G.ME.id ? G.MY : (G.PEERS.some(p => p.id === id) ? (G.PEERD[id] || {}) : null);
-export function flag(id, key, lo = 1, hi = 6, base?: number){ const d = pd(id); if (d) return !!(d.f && d.fi === G.SH.i && d.f[key]); return fakeDone(id, key, lo, hi, base ?? G.SH.t0); }
-export function condOf(id){ const d = pd(id); if (d) return d.cond || []; return FCOND[id]; }
-export function identOf(id){ const d = pd(id); if (d) return d.ident || []; return FIDN[id]; }
+export const pd = (id: string): Partial<MyState> | null => id === G.ME.id ? G.MY : (G.PEERS.some(p => p.id === id) ? (G.PEERD[id] || {}) : null);
+export function flag(id: string, key: string, lo = 1, hi = 6, base?: number){ const d = pd(id); if (d) return !!(d.f && d.fi === G.SH.i && d.f[key]); return fakeDone(id, key, lo, hi, base ?? G.SH.t0); }
+export function condOf(id: string): string[]{ const d = pd(id); if (d) return d.cond || []; return FCOND[id]; }
+export function identOf(id: string): string[]{ const d = pd(id); if (d) return d.ident || []; return FIDN[id]; }
 
 /* ---------------- shared state ---------------- */
 
 export const owner = () => G.MODE === "solo" || G.MODE === "host";
-export function setSH(fn){ fn(G.SH); G.SH.seq++; hooks.publish(); hooks.sync(); }
+export function setSH(fn: (s: SessionState) => void){ fn(G.SH); G.SH.seq++; hooks.publish(); hooks.sync(); }
 export const everyone = () => people().map(p => p.id);
