@@ -5,10 +5,11 @@ import type { Mode } from "./types";
 const GUEST_HUES = ["#2F9C8F", "#B8527A", "#7A5AA8", "#C47A2C", "#4E8A3A", "#A8433B"];
 
 /** Start a session. Only solo mode works until SessionApi/VideoAdapter replace the claude.ai live-room sync. */
-export function startSession(mode: Mode, name: string, size = 8) {
+export function startSession(mode: Mode, name: string, size = 8, facMe = false) {
   const n = name.trim().slice(0, 30);
   if (n) G.ME.name = n;
   G.MODE = mode;
+  G.FACME = mode === "solo" && facMe;
   if (mode === "solo") {
     G.SIZE = size;
     if (size > 8) G.FAKES = [...ALLFAKES, ...EXTRAFAKES];

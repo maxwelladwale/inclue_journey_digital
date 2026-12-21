@@ -9,8 +9,8 @@ export function liveFor(id: string): VideoParticipant | null {
   const ps = a.participants();
   const local = ps.find(p => p.local) ?? null;
   const peerOf = (pid: string) => { const q = G.PEERS.find((x: { id: string; identity?: string }) => x.id === pid); return q?.identity ? ps.find(p => p.identity === q.identity) ?? null : null; };
-  if (id === "fac") return G.MODE === "host" ? local : G.MODE === "guest" ? peerOf("host") : null;
-  if (id === G.ME.id) return local;
+  if (id === "fac") return G.MODE === "host" || (G.MODE === "solo" && G.FACME) ? local : G.MODE === "guest" ? peerOf("host") : null;
+  if (id === G.ME.id) return G.MODE === "solo" && G.FACME ? null : local;
   if (G.PEERS.some((x: { id: string }) => x.id === id)) return peerOf(id);
   if (G.MODE !== "solo") return null;
   const k = G.FAKES.findIndex((f: { id: string }) => f.id === id);
