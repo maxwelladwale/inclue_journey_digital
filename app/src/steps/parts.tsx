@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { video } from "../video";
 import { liveFor } from "../video/live";
 import { G, everyone, person, IDMAP, CMAP, now, condOf } from "../engine/state";
@@ -27,14 +27,39 @@ export function VideoEl({ identity }: { identity: string; local?: boolean }) {
   return <video ref={ref} className="vid" autoPlay playsInline muted />;
 }
 
+// Glide: when a screen change unmounts a face and the next screen mounts the same person,
+// the new tile animates from the old tile's on-screen box to its own (FLIP).
+const POS = new Map<string, { r: DOMRect; t: number }>();
+
 export function Face({ id, o = {} }: { id: string; o?: FaceOpts }) {
   const sim = person(id);
   const live = liveFor(id);
   const p = live ? { ...sim, name: id === "fac" ? `${live.name} · facilitator` : live.name } : sim;
   const me = id === G.ME.id;
   const real = G.PEERS.some((q: { id: string }) => q.id === id) || !!live;
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const prev = POS.get(id);
+    POS.delete(id);
+    if (prev && performance.now() - prev.t < 600 && el.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const r = el.getBoundingClientRect();
+      const dx = prev.r.left - r.left, dy = prev.r.top - r.top, sx = prev.r.width / (r.width || 1), sy = prev.r.height / (r.height || 1);
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2 || Math.abs(sx - 1) > 0.02) {
+        el.style.zIndex = "5";
+        const a = el.animate(
+          [{ transformOrigin: "0 0", transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})` }, { transformOrigin: "0 0", transform: "none" }],
+          { duration: 500, easing: "cubic-bezier(.3,.7,.2,1)" },
+        );
+        a.onfinish = a.oncancel = () => { el.style.zIndex = ""; };
+      }
+    }
+    return () => { POS.set(id, { r: el.getBoundingClientRect(), t: performance.now() }); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
   return (
-    <div className={`face ${me ? "me" : ""} ${o.hi || live?.speaking ? "hi" : ""} ${o.drag ? "drag" : ""}`} data-id={id} style={{ background: `linear-gradient(140deg, ${p.hue}, ${p.hue}99)` }} {...o.on}>
+    <div ref={box} className={`face ${me ? "me" : ""} ${o.hi || live?.speaking ? "hi" : ""} ${o.drag ? "drag" : ""}`} data-id={id} style={{ background: `linear-gradient(140deg, ${p.hue}, ${p.hue}99)` }} {...o.on}>
       {live?.cam ? <VideoEl key={live.identity} identity={live.identity} local={live.local} /> : <span className="ini">{p.name.slice(0, 1)}</span>}
       <span className="nm">{p.name}{me ? " (you)" : ""}</span>
       {real && !live?.cam && live && <span className="call">live</span>}

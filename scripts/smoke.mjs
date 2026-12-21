@@ -38,7 +38,7 @@ for(let i=0;i<260;i++){
     const nx=q('#next'); if(nx&&!nx.disabled) nx.click();
   })()`);
   await new Promise(r=>setTimeout(r,350));
-  for (const k of (process.env.SHOTS||"4.5").split(",")) if(name.startsWith(k)){ await new Promise(r=>setTimeout(r,1200)); await shot("/tmp/s"+k+".png"); }
+  for (const k of (process.env.SHOTS||"4.5").split(",")) if(name.startsWith(k)){ await new Promise(r=>setTimeout(r,+(process.env.SHOTDELAY||1200))); await shot("/tmp/s"+k+".png"); }
 }
 console.log(steps.length+" steps visited:", steps.join(", "));
 console.log("errors:",errs.length, errs.slice(0,3));
