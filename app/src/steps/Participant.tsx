@@ -503,7 +503,7 @@ function Round() {
     }
     return <Center><Circle center="" each={id => ({ hi: id === r.speaker, badge: id === r.speaker ? "next" : null })} /></Center>;
   }
-  const holders = everyone().filter(id => id !== r.speaker && condOf(id).includes(r.card));
+  const holders = everyone().filter(id => id !== r.speaker && condOf(id).includes(r.card!));
   const iHold = holders.includes(G.ME.id);
   const up = holders.filter(id => raisedHand(id, r));
   return (
